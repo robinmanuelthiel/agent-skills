@@ -1,0 +1,17 @@
+{
+  "name": "robinmanuelthiel-skills",
+  "description": "Portable Agent Skills by robinmanuelthiel.",
+  "owner": {
+    "name": "robinmanuelthiel",
+    "url": "https://github.com/robinmanuelthiel"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": "./",
+      "description": "Portable Agent Skills by robinmanuelthiel, starting with a YouTube transcript downloader.",
+      "category": "productivity",
+      "tags": ["agent-skills", "youtube", "transcripts"]
+    }
+  ]
+}
