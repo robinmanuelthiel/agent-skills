@@ -6,6 +6,23 @@ Portable [Agent Skills](https://agentskills.io/specification) by [robinmanuelthi
 | --- | --- | --- |
 | [`youtube-transcript-downloader`](skills/youtube-transcript-downloader/SKILL.md) | Download YouTube subtitles/captions as clean text | `yt-dlp` and Python 3 (`brew install yt-dlp`) |
 
+## Quick start
+
+With the [Vercel Skills CLI](https://github.com/vercel-labs/skills) (needs Node.js; no GitHub login):
+
+```sh
+# All skills, for every agent the CLI detects, user-wide
+npx skills add robinmanuelthiel/agent-skills --skill '*' -g -y
+
+# A single skill
+npx skills add robinmanuelthiel/agent-skills --skill youtube-transcript-downloader -g
+
+# Only for specific agents
+npx skills add robinmanuelthiel/agent-skills --skill '*' -a claude-code -a codex -g -y
+```
+
+Leave out `-g` to install into the current project instead. Update with `npx skills update -g`. Other methods (Claude plugin, Skillshare) are below.
+
 ## Install
 
 Pick **one** method per agent. Installing the same skill through several managers on the same agent registers it twice.
