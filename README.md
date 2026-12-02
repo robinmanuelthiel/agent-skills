@@ -35,7 +35,7 @@ npx skills add robinmanuelthiel/agent-skills --skill youtube-transcript-download
 npx skills add robinmanuelthiel/agent-skills --skill '*' -a claude-code -a codex -g -y
 ```
 
-Update later with `npx skills check` and `npx skills update`; remove with `npx skills remove youtube-transcript-downloader -g`.
+Update later with `npx skills check -g` and `npx skills update -g`; remove with `npx skills remove youtube-transcript-downloader -g`. For project installs, drop `-g`.
 
 The repository follows the layout the CLI discovers (`skills/<name>/SKILL.md`), so it also works with the [skills.sh](https://skills.sh) ecosystem. skills.sh has no registration step: a skill appears there once people install it with `npx skills add`.
 
