@@ -63,7 +63,7 @@ Updates: the plugin has no fixed `version`, so every new commit is an update. Tu
 
 #### Claude Desktop, web and Cowork
 
-Plugins you add in the apps belong to your Claude account and work in chat and Cowork. Plugins on all paid plans (Pro, Max, Team, Enterprise) can be added this way.
+Plugins you add in the apps belong to your Claude account and work in chat (web, desktop, mobile) and Cowork. Plugins require a paid plan (Pro, Max, Ultra, Team or Enterprise). On Team and Enterprise, an Owner can restrict which marketplaces members may add.
 
 1. Open **Customize** → **Plugins** → **Add** → **Add marketplace**.
 2. Enter `robinmanuelthiel/agent-skills` and confirm.
@@ -127,4 +127,4 @@ Do not publish credentials, personal identifiers or private workflows here. Keep
 
 ## License
 
-[MIT](LICENSE). Third-party dependencies are not vendored.
+[MIT](LICENSE). `youtube-transcript-downloader` is adapted from [`michalparkola/tapestry-skills`](https://github.com/michalparkola/tapestry-skills) (MIT, © 2025 Tapestry Skills Contributors). Third-party dependencies are not vendored.

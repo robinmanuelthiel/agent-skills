@@ -1,6 +1,7 @@
 ---
 name: youtube-transcript-downloader
 description: Download transcripts (subtitles/captions) from YouTube videos using yt-dlp.
+license: MIT
 compatibility: Requires yt-dlp and Python 3. Optional audio transcription requires ffmpeg and the openai-whisper CLI, installed only with user approval.
 ---
 
@@ -119,7 +120,7 @@ yt-dlp --print "%(duration)s %(title)s" "YOUTUBE_URL"
 command -v whisper
 ```
 
-If not installed, ask before installing Whisper and downloading its models. On macOS, prefer `brew install openai-whisper` and enable its optional entry in the setup Brewfile. On other systems, follow the upstream installation instructions.
+If not installed, ask before installing Whisper and downloading its models. On macOS, prefer `brew install openai-whisper`. On other systems, follow the upstream installation instructions.
 
 **Wait for user confirmation before installing.**
 
