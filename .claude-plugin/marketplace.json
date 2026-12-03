@@ -1,17 +1,17 @@
 {
   "name": "robinmanuelthiel-skills",
-  "description": "Portable Agent Skills by robinmanuelthiel.",
+  "description": "Portable Agent Skills by Robin-Manuel Thiel.",
   "owner": {
-    "name": "robinmanuelthiel",
+    "name": "Robin-Manuel Thiel",
     "url": "https://github.com/robinmanuelthiel"
   },
   "plugins": [
     {
       "name": "agent-skills",
       "source": "./",
-      "description": "Portable Agent Skills by robinmanuelthiel: CI/CD optimization and a YouTube transcript downloader.",
+      "description": "Portable Agent Skills by Robin-Manuel Thiel.",
       "category": "productivity",
-      "tags": ["agent-skills", "ci", "github-actions", "youtube", "transcripts"]
+      "tags": ["agent-skills", "Robin-Manuel Thiel", "robinmanuelthiel"]
     }
   ]
 }
