@@ -9,9 +9,9 @@
     {
       "name": "agent-skills",
       "source": "./",
-      "description": "Portable Agent Skills by robinmanuelthiel, starting with a YouTube transcript downloader.",
+      "description": "Portable Agent Skills by robinmanuelthiel: CI/CD optimization and a YouTube transcript downloader.",
       "category": "productivity",
-      "tags": ["agent-skills", "youtube", "transcripts"]
+      "tags": ["agent-skills", "ci", "github-actions", "youtube", "transcripts"]
     }
   ]
 }
