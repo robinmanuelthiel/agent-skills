@@ -1,5 +1,15 @@
 # GitHub.com Actions sessions
 
+## Volatile facts (recheck before relying on them)
+
+Recorded when this skill was written (December 2026). Verify against the linked docs:
+
+- `copilot-setup-steps` job honors only `steps`, `permissions`, `runs-on`, `services`, `snapshot`, `timeout-minutes` (max 59); `environment` is ignored.
+- Setup workflow must be on the default branch.
+- Agents secrets/variables exist at repo and org level; `gh secret set --app agents` is available.
+- Copilot's integrated firewall is incompatible with self-hosted runners.
+- The OIDC subject for agent sessions must be inspected, not assumed (a legacy `environment:copilot` subject may no longer apply).
+
 Recheck [GitHub's setup documentation](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment)
 and [Agents configuration](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/configure-secrets-and-variables)
 when using this skill: platform behavior changes.

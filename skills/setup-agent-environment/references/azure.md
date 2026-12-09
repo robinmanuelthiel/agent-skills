@@ -43,3 +43,14 @@ versions; connect with non-admin kubeconfig. Account for private AKS networking
 and firewall rules. Verify that `az` and `kubectl` continue working from the
 agent after setup, including token refresh; do not print tokens or cache
 credentials. Read [verification](verification.md) before claiming success.
+
+## Choosing the AKS authorization model
+
+| Cluster mode | Grant |
+| --- | --- |
+| Azure RBAC for Kubernetes | `Azure Kubernetes Service Cluster User Role` on the cluster (to fetch credentials) plus an Azure RBAC reader role scoped to the namespace |
+| Kubernetes RBAC with Entra ID | Cluster User Role plus a Role/RoleBinding for the identity's object ID in the namespace |
+| Local accounts only | Do not use admin credentials; report the prerequisite (enable Entra integration) |
+
+Inspect with `az aks show --query aadProfile`. Templates for the identity and role
+grants: `assets/terraform/azure-agent-identity/`.
