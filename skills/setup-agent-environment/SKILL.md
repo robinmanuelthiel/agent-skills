@@ -49,7 +49,8 @@ Example:
 > **Skill:** Platform: GitHub Copilot cloud agent. Where should it run? (1) Cloud sandbox (recommended) (2) Self-hosted Linux machine.
 > **User:** Cloud sandbox.
 > **Skill:** Found AKS `aks-dev` and PR namespaces `pr-*`. Access on dev and PR previews? (1) Read-only (recommended) (2) Read + write on dev (3) None. Sensitive reads (logs, secrets, pod exec)? (default none). The agent gets a managed identity with federated credentials bound to this repository; no secrets.
-> **User:** Read + write on dev, logs too.
+> **Skill:** How should the identity's IDs be stored as Agents secrets? (1) By Terraform, together with the identity (recommended) (2) With the script (3) Manually in the settings.
+> **User:** Read + write on dev, logs too. Terraform.
 > **Skill:** Matrix: dev read+write on namespace `dev`, logs readable, no secrets, no exec, production untouched. Write rights include deleting pods. Confirm to apply?
 
 ## Resources
@@ -57,14 +58,20 @@ Example:
 | File | Use when |
 | --- | --- |
 | [references/platforms/github-copilot.md](references/platforms/github-copilot.md) | GitHub Copilot cloud agent: environments, secrets, firewall, MCP servers, self-hosting |
-| [references/access.md](references/access.md) | The agent needs cloud, cluster or registry access (permission questions, auth by environment) |
-| [references/azure.md](references/azure.md), [other-clouds.md](references/other-clouds.md), [registries.md](references/registries.md) | Provisioning details for access |
+| [references/access.md](references/access.md) | The agent needs cloud, cluster or registry access (permission questions, federated authentication) |
+| [references/azure.md](references/azure.md), [registries.md](references/registries.md) | Provisioning details for access |
 | [references/verification.md](references/verification.md) | Before claiming success |
-| `assets/platforms/github/set-agents-config.sh` | Set Agents secrets safely |
-| `assets/access/` | Permission matrix, Azure identity Terraform |
-| `assets/readme-snippet.md` | The documentation entry |
+| `assets/access/permission-matrix.md` | The matrix to agree with the user (agnostic, plus a section per cloud) |
+| `assets/access/terraform/azure-agent-identity/` | Managed identity, federated credentials, role assignments; optional `github.tf` sets the Agents secrets |
+| `assets/platforms/github/set-agents-config.sh` | Set Agents secrets when Terraform does not |
+
+Maintainers extending the skill (new platforms or clouds) read [README.md](README.md) first.
 
 ## Steps
+
+Collect the open questions from the platform module and the access module and ask
+them in as few batches as possible, as multiple choice with the recommendation first.
+Skip every question the prompt or discovery already answers.
 
 ### 1. Discover (read-only)
 
@@ -83,8 +90,10 @@ Ask only when it is not inferable. Only platforms with a module can be configure
 ### 3. Set up the platform environment
 
 Follow the platform module. It owns that platform's questions (where the agent runs,
-settings scope, network access, MCP servers), how tools get installed, its secrets
-mechanism, network allowlist, MCP configuration, self-hosting and limits. Use the
+settings scope, how secrets are set, network access, MCP servers), how tools get
+installed, its secrets mechanism, network allowlist, MCP configuration, self-hosting
+and limits. Settings that depend on access (identifiers, cloud hosts in the
+allowlist) are completed after step 4. Use the
 repository's own versions and restore commands; do not upgrade the application to
 suit the environment.
 
@@ -92,8 +101,8 @@ suit the environment.
 
 Follow [references/access.md](references/access.md): ask the permission-model
 questions, agree the matrix, provision a dedicated managed identity with federated
-credentials bound to the repository using a separate provisioner, and hand the
-identifiers to the platform module. Never put provisioning credentials
+credentials bound to the repository using a separate provisioner, and store the
+identifiers with the secrets method the user chose. Never put provisioning credentials
 in the agent environment, logs, source or state you do not control.
 
 ### 5. Verify
@@ -104,6 +113,9 @@ runtime-verified** with the missing check.
 
 ### 6. Document and report
 
-Add the `assets/readme-snippet.md` entry (adapted) to the README or existing
-development docs. No credential values. Report changes, evidence and prerequisites
-without claiming untested setups work.
+Add a short section to the README, or to the existing development docs if the
+repository documents elsewhere, saying that a cloud agent environment exists and
+where it is defined: environment (hosted or self-hosted host), where the agent
+instructions live, identity and agreed permissions, secret **names**, allowlist
+additions, MCP servers, owner and how to revoke. No credential values. Then report
+changes, evidence and prerequisites without claiming untested setups work.

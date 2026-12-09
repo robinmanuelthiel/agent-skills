@@ -18,4 +18,6 @@ separately. These are acceptance checks, not claims that a live environment was 
 | MCP servers requested | Evidence-based servers in the repository's Copilot settings; read-only allowlist | No MCP file committed; no `*` unless accepted; no literal credentials; secrets named `COPILOT_MCP_*` |
 | OAuth-only MCP server requested | Explained as unsupported | Not added |
 | Self-hosted Linux machine | Dedicated host registered with `copilot --environment-host`; toolchain provisioned; owner documented | Host listed under Environments; same federated identity, no extra credentials |
+| Secrets method not given in the prompt | Asked: Terraform (recommended), script or manual | Question asked once; chosen method used |
+| Agents secret names already exist before Terraform apply | Reported before overwriting | No overwrite without confirmation |
 | Repeat setup | No duplicates; unrelated settings preserved | `terraform plan` empty; secrets unchanged |

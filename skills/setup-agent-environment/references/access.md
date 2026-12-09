@@ -37,7 +37,7 @@ No client secrets, keys or long-lived tokens for cloud access.
    confirmation before provisioning. If an answer widens access beyond the
    recommendation, first explain the consequences (transitive privileges, blast radius).
 2. Provision per [azure.md](azure.md) (template: `assets/access/terraform/azure-agent-identity/`)
-   or [other-clouds.md](other-clouds.md); private packages per [registries.md](registries.md).
+   (the only cloud with a template so far); private packages per [registries.md](registries.md).
    Use a separate provisioning principal; never give the agent the identity that
    provisions its own privileges.
 3. Hand the identifiers (client, tenant, subscription ID) to the platform module (its

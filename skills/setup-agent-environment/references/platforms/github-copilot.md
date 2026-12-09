@@ -33,6 +33,7 @@ Ask only what discovery cannot answer. Recommendation first, always allow "Other
 | --- | --- |
 | Where should the agent run? | Cloud sandbox (GitHub-hosted); self-hosted custom environment on a dedicated Linux machine |
 | Settings scope | Repository; organization |
+| How to set Agents secrets (only if access or MCP needs secrets) | Terraform, with the identity; script `set-agents-config.sh`; manually in the settings |
 | Internet access | Firewall on with the recommended allowlist plus required hosts; custom rules only; firewall off (strongly discouraged) |
 | MCP servers | Recommended set from discovery (multi-select); defaults only; custom |
 
@@ -79,7 +80,7 @@ and deletes it.
 
 ## Agents secrets
 
-- Repository level: Settings, Security, Secrets and variables, **Agents** (repo admin).
+- **Location.** Repository level: Settings, Security, Secrets and variables, **Agents** (repo admin).
   Organization level: org owner, with repository access All, Private or Selected.
   The lowest level wins (repository overrides organization).
 - Names: letters, digits, underscore; not starting with `GITHUB_` or a digit;
@@ -87,8 +88,14 @@ and deletes it.
   names starting with `COPILOT_MCP_`, which only MCP servers receive. Values are
   masked in session logs.
 - The agent does not receive Actions, Codespaces or Dependabot secrets.
-- Set secrets with `assets/platforms/github/set-agents-config.sh` (value on stdin,
-  refuses to overwrite). Never overwrite a secret the setup does not own; values
+- **How secrets are set** (ask unless the prompt already says; see the questions
+  table): Terraform via `assets/access/terraform/azure-agent-identity/github.tf`
+  (recommended when Terraform provisions the identity: values flow directly from the
+  identity, no copy step, removed on destroy); otherwise
+  `assets/platforms/github/set-agents-config.sh` (value on stdin, refuses to
+  overwrite); otherwise manually in the settings with the names and values listed for
+  the user. Before the first Terraform apply, check the names do not already exist:
+  Terraform overwrites them. Never overwrite a secret the setup does not own; values
   cannot be read back for comparison.
 - For federated cloud access store the identifiers (for example `AZURE_CLIENT_ID`,
   `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) as Agents **secrets**: they are not
