@@ -25,7 +25,8 @@ repository is on GitHub, bind the federated credential to the GitHub repository.
 No client secrets, keys or long-lived tokens for cloud access.
 
 - Bind issuer, audience and subject to the **verified** claims of the agent's tokens
-  (inspect a real session without printing the token); never use wildcards or trust
+  (the platform module says how to read them in a real session without printing the
+  token); never use wildcards or trust
   forks and arbitrary pull requests.
 - If the platform cannot provide a token that binds trust safely, stop and report the
   blocker; do not switch to a stored secret.
@@ -36,7 +37,8 @@ No client secrets, keys or long-lived tokens for cloud access.
    confirmation before provisioning. If an answer widens access beyond the
    recommendation, first explain the consequences (transitive privileges, blast radius).
 2. Provision per [azure.md](azure.md) (template: `assets/access/terraform/azure-agent-identity/`)
-   (the only cloud with a template so far); private packages per [registries.md](registries.md).
+   (the only cloud with a template so far); private packages per [registries.md](registries.md)
+   (JFrog template: `assets/access/terraform/jfrog-agent-oidc/`).
    Use a separate provisioning principal; never give the agent the identity that
    provisions its own privileges.
 3. Hand the identifiers the agent needs to sign in to the platform module (its

@@ -3,18 +3,13 @@
 # principal, never with the agent's identity. Provider configuration (for example
 # `provider "azurerm" { features {} }`) comes from the repository's root module.
 #
-# Optional files: github.tf (Agents secrets), azure-artifacts.tf (feed access).
+# Optional file: github.tf (Agents secrets).
 terraform {
   required_version = ">= 1.5"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
-    }
-    # Only needed by azure-artifacts.tf; remove together with that file.
-    azuredevops = {
-      source  = "microsoft/azuredevops"
-      version = "~> 1.16"
     }
   }
 }

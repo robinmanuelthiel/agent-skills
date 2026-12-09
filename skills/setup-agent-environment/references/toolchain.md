@@ -2,8 +2,8 @@
 
 Goal: everything a developer needs locally to build, test and lint the repository is
 also available to the agent. This file is platform agnostic: it produces a **parity
-table**; the platform module says how each row is realized (for example instructions
-and allowlist entries in a hosted sandbox, or provisioning on a self-hosted host).
+table**; the platform module says how each row is realized (for example as setup steps
+in the platform's environment definition).
 
 ## 1. Inventory what local development requires
 
@@ -66,5 +66,5 @@ Rules:
 ## 4. Hand over
 
 Give the platform module the parity table: it writes the instructions, network
-allowlist, secrets and (self-hosted) provisioning. Verification then runs the
+setup steps, network allowlist and secrets. Verification then runs the
 documented setup, restore, build, test and lint in a real agent session.

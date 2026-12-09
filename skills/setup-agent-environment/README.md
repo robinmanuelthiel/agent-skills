@@ -16,6 +16,7 @@ anything else to this skill. Agents using the skill do not need this file.
 | `assets/platforms/<platform>/` | Scripts and templates for one platform | One platform |
 | `assets/access/permission-matrix.md` | Agnostic matrix plus one section per cloud | Shared |
 | `assets/access/terraform/<cloud>-agent-identity/` | Identity template for one cloud | One cloud |
+| `assets/access/terraform/<registry>-agent-oidc/` | OIDC trust template for one registry | One registry |
 
 Keep `SKILL.md` free of platform and cloud details; it only links to modules.
 
@@ -24,9 +25,10 @@ Keep `SKILL.md` free of platform and cloud details; it only links to modules.
 1. Research the platform's current documentation; do not rely on memory.
 2. Create `references/platforms/<platform>.md` with the same sections as
    `github-copilot.md`: scope and out-of-scope modes, dated volatile facts, the
-   platform's own questions, environment setup (hosted and, only if supported,
-   self-hosted), how each row of the parity table is realized (tools, environment
-   variables), secrets, network allowlist, MCP servers, limits.
+   platform's own questions, the environment definition and how each row of the
+   parity table is realized (tools, environment variables), federated sign-in
+   (how sessions obtain OIDC tokens and their subjects), runners or hosts, secrets,
+   network allowlist, MCP servers, limits.
 3. Put platform scripts and templates under `assets/platforms/<platform>/`.
 4. Add one row to the platform table and the resources table in `SKILL.md`; update
    the frontmatter `description` so the skill triggers for the new platform.
@@ -46,6 +48,17 @@ Keep `SKILL.md` free of platform and cloud details; it only links to modules.
    agnostic matrix rows to that cloud's scopes and roles.
 4. Link the new reference from `references/access.md` and the resources table in
    `SKILL.md`; add firewall hosts for the cloud to the platform modules.
+
+## Adding a registry
+
+1. Keep `references/registries.md` generic; add a `## Example: <Registry>` section
+   only for registries with a worked setup (JFrog Artifactory is the reference).
+2. Prefer OIDC trust issued by the registry; add
+   `assets/access/terraform/<registry>-agent-oidc/` if the registry has a Terraform
+   provider for it, and validate it.
+3. Add a `## <Registry>` section to `assets/access/permission-matrix.md`.
+4. Add setup steps for the token exchange to the platform's setup template, as an
+   OPTIONAL block.
 
 ## Rules for every change
 

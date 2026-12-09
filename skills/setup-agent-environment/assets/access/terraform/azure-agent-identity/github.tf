@@ -22,7 +22,8 @@ variable "azure_subscription_id" {
 }
 
 locals {
-  # Identifiers only; not sensitive, but only secrets reach the cloud sandbox.
+  # Identifiers only (not sensitive); stored as secrets because gh and the API path
+  # used here support Agents secrets.
   agents_secrets = var.set_github_agents_secrets ? {
     AZURE_CLIENT_ID       = azurerm_user_assigned_identity.agent.client_id
     AZURE_TENANT_ID       = var.azure_tenant_id

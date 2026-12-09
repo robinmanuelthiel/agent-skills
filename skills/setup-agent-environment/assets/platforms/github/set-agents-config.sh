@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Set a repository-level Agents secret without leaking its value.
-# The cloud sandbox receives Agents SECRETS only (not variables).
+# `gh` supports Agents secrets (not Agents variables); identifiers can be stored as secrets.
 # Usage: printf %s "$VALUE" | set-agents-config.sh OWNER/REPO NAME
 # Refuses to overwrite an existing secret unless FORCE=1.
 set -euo pipefail
