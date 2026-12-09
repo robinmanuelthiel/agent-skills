@@ -1,6 +1,6 @@
 ---
 name: setup-agent-environment
-description: Set up or repair the hosted environment of a cloud coding agent for a repository, including toolchain instructions, secrets, network allowlist, MCP servers, optional self-hosted environments, dedicated least-privilege cloud identities and verification. Use when asked to prepare a repository for a cloud coding agent, configure agent secrets, firewall or MCP servers, run the agent on your own host, or grant an agent access to development infrastructure. Currently supports the GitHub Copilot cloud agent.
+description: Set up or repair the hosted environment of a cloud coding agent for a repository, including toolchain instructions, secrets, network allowlist, MCP servers, optional self-hosted environments, dedicated least-privilege federated cloud identities and verification. Use when asked to prepare a repository for a cloud coding agent, configure agent secrets, firewall or MCP servers, run the agent on your own host, or grant an agent access to development infrastructure. Currently supports the GitHub Copilot cloud agent.
 license: MIT
 compatibility: Authenticated GitHub CLI and repository administration access are needed to configure GitHub; cloud access requires the relevant provider tools and provisioning permissions.
 ---
@@ -23,7 +23,7 @@ Never proceed past these without an explicit user answer:
 2. Choosing a self-hosted environment or creating hosts (the platform module recommends the hosted default).
 3. Granting anything beyond read-only on dev and PR previews.
 4. Any **production** write grant: warn strongly, confirm exact scope and actions.
-5. Storing any cloud or registry secret where passwordless sign-in is not possible.
+5. Storing any credential (for example a registry token). Cloud access uses federated credentials only: report a blocker instead of falling back to a secret.
 6. Disabling a firewall or changing organization policy.
 7. Overwriting an existing secret, identity or role assignment you do not own.
 
@@ -37,7 +37,7 @@ registries; optional) and **verification**.
 | --- | --- |
 | "Set up this repo for the cloud agent" | Discover, platform, access only if needed, verify, document |
 | "The agent can't build / restore packages" | Discover, platform (instructions, allowlist), verify; no access module |
-| "Let the agent debug dev in Azure" | Discover, access (permission model), platform (secret or host identity, allowlist), verify, document |
+| "Let the agent debug dev in Azure" | Discover, access (permission model, federated identity), platform (identifiers, allowlist), verify, document |
 | "Run the agent on our own machine" | Platform module, self-hosted section |
 | "Add useful MCP servers" | Discover, platform module, MCP section |
 | "Also let it deploy to dev" | Access with an updated matrix; existing grants preserved |
@@ -46,9 +46,9 @@ registries; optional) and **verification**.
 Example:
 
 > **User:** Set up the Copilot cloud agent for this repo. It needs to debug our Azure dev environment.
-> **Skill:** Platform: GitHub Copilot cloud agent. Where should it run? (1) Cloud sandbox (recommended) (2) Self-hosted VM (3) Codespace. Note: AKS `aks-dev` has a private API server, which the cloud sandbox cannot reach.
-> **User:** Self-hosted VM.
-> **Skill:** Found PR namespaces `pr-*`. Access on dev and PR previews? (1) Read-only (recommended) (2) Read + write on dev (3) None. Sensitive reads (logs, secrets, pod exec)? (default none). The VM gets a managed identity, so no secret is stored.
+> **Skill:** Platform: GitHub Copilot cloud agent. Where should it run? (1) Cloud sandbox (recommended) (2) Self-hosted VM (3) Codespace.
+> **User:** Cloud sandbox.
+> **Skill:** Found AKS `aks-dev` and PR namespaces `pr-*`. Access on dev and PR previews? (1) Read-only (recommended) (2) Read + write on dev (3) None. Sensitive reads (logs, secrets, pod exec)? (default none). The agent gets a managed identity with federated credentials bound to this repository; no secrets.
 > **User:** Read + write on dev, logs too.
 > **Skill:** Matrix: dev read+write on namespace `dev`, logs readable, no secrets, no exec, production untouched. Write rights include deleting pods. Confirm to apply?
 
@@ -91,9 +91,9 @@ suit the environment.
 ### 4. Set up access (only if needed)
 
 Follow [references/access.md](references/access.md): ask the permission-model
-questions, pick the authentication the chosen environment supports, agree the
-matrix, provision a dedicated identity with a separate provisioner, and hand
-identifiers and secrets to the platform module. Never put provisioning credentials
+questions, agree the matrix, provision a dedicated managed identity with federated
+credentials bound to the repository using a separate provisioner, and hand the
+identifiers to the platform module. Never put provisioning credentials
 in the agent environment, logs, source or state you do not control.
 
 ### 5. Verify

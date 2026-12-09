@@ -16,23 +16,20 @@ context from discovery in the question text.
 | Access to other environments | None; read on staging; read on other named environments |
 | Production | No access; read; **write** (strong warning, then confirm exact scope) |
 | Sensitive reads (multi-select) | None; logs; secret values; pod exec |
-| Authentication | Offer only what the chosen environment supports, see below |
 | Provisioning | Terraform in this repo (if no convention); existing IaC convention; manual instructions only |
 
-## Authentication by environment
+## Authentication
 
-Prefer passwordless. Whether that is possible depends on where the agent runs; the
-platform module states what its environments support.
+Use **federated credentials**: a dedicated managed identity (or the cloud's
+equivalent) that trusts the agent's OIDC tokens for this repository. When the
+repository is on GitHub, bind the federated credential to the GitHub repository.
+No client secrets, keys or long-lived tokens for cloud access.
 
-| Environment | Recommended | Fallback |
-| --- | --- | --- |
-| Hosted environment with no federated sign-in (for example the Copilot cloud sandbox) | No cloud access, if the task allows it | Dedicated principal with a short-lived, read-only secret stored as a platform secret; explicit user consent |
-| Self-hosted VM in the same cloud | Host identity attached to the VM (Azure managed identity, AWS instance role, GCP service account) | none needed |
-| Self-hosted host without a cloud identity (for example a codespace) | Treat like the hosted case | |
-
-For a secret-based principal: expiry of 90 days or less, a named owner, documented
-rotation, read-only scope, and the reminder that the agent and everything it runs can
-read the secret. Never reuse a developer or deployment credential.
+- Bind issuer, audience and subject to the **verified** claims of the agent's tokens
+  (inspect a real session without printing the token); never use wildcards or trust
+  forks and arbitrary pull requests.
+- If the platform cannot provide a token that binds trust safely, stop and report the
+  blocker; do not switch to a stored secret.
 
 ## Then
 
@@ -43,6 +40,6 @@ read the secret. Never reuse a developer or deployment credential.
    or [other-clouds.md](other-clouds.md); private packages per [registries.md](registries.md).
    Use a separate provisioning principal; never give the agent the identity that
    provisions its own privileges.
-3. Hand the identifiers and any secret to the platform module (its secrets mechanism,
-   network allowlist and instructions).
+3. Hand the identifiers (client, tenant, subscription ID) to the platform module (its
+   configuration mechanism, network allowlist and instructions).
 4. Verify per [verification.md](verification.md).

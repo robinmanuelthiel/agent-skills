@@ -15,7 +15,9 @@ environment", "Configure secrets and variables", "Customize the firewall",
   installed by the agent at runtime; the repository steers this through its
   instructions and the firewall allowlist.
 - In the cloud sandbox only Agents **secrets** are available, not Agents variables.
-- No OIDC or federated sign-in is documented for the cloud sandbox.
+- Cloud access uses federated credentials bound to the repository. GitHub's cloud
+  sandbox pages do not document the token's issuer and subject: inspect them in a
+  real session before creating the federated credential.
 - Cloud sandboxes are governed by the **Copilot in the cloud** policy (org or
   enterprise); they are billed for compute, memory and snapshot storage.
 - Custom environments are installed with the prerelease Copilot CLI and need a
@@ -35,8 +37,7 @@ Ask only what discovery cannot answer. Recommendation first, always allow "Other
 | MCP servers | Recommended set from discovery (multi-select); defaults only; custom |
 
 Recommend the cloud sandbox unless discovery shows a need it cannot meet: private
-network access, tools that cannot be installed at runtime, or passwordless cloud
-access through a host identity.
+network access or tools that cannot be installed at runtime.
 
 ## Cloud sandbox
 
@@ -71,13 +72,12 @@ Only when the user chose it. The user owns the host, its tools, updates and life
   Provision the toolchain with the repository's IaC or configuration management. Use a
   host dedicated to the agent: no other workloads, no personal or deployment
   credentials, patched, with egress restricted by your own network controls (the
-  Copilot firewall is not documented for custom environments). On Azure, attach the
-  agent's **user-assigned managed identity** to the VM for passwordless access; see
-  [azure.md](../azure.md).
+  Copilot firewall is not documented for custom environments). Cloud access uses the
+  same federated identity as the cloud sandbox; see [azure.md](../azure.md).
 - **Codespace**: start from `assets/platforms/github/devcontainer.json` (copilotd
   feature plus the repository's toolchain), then
   `gh codespace create -r OWNER/REPOSITORY -b BRANCH`. Logs:
-  `/workspaces/.copilotd/logs/copilotd.log`. A codespace has no cloud host identity.
+  `/workspaces/.copilotd/logs/copilotd.log`.
 
 Users select the host under **Environments** in a client that supports custom
 environments. Closing a client does not stop the host; document who stops, updates
@@ -96,8 +96,11 @@ and deletes it.
 - Set secrets with `assets/platforms/github/set-agents-config.sh` (value on stdin,
   refuses to overwrite). Never overwrite a secret the setup does not own; values
   cannot be read back for comparison.
-- Every secret is readable by the agent and by anything it runs. Store only scoped,
-  expiring, read-only credentials agreed in the access module.
+- For federated cloud access store the identifiers (for example `AZURE_CLIENT_ID`,
+  `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) as Agents **secrets**: they are not
+  sensitive, but only secrets reach the cloud sandbox. No cloud credentials.
+- Every secret is readable by the agent and by anything it runs; store only what the
+  access module agreed (for example a read-only registry token without federation).
 
 ## Firewall
 

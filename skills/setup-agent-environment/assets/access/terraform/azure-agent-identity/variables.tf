@@ -1,39 +1,43 @@
-variable "auth_mode" {
-  type        = string
-  description = "managed_identity (self-hosted VM, passwordless) or client_secret (hosted environment without federation)."
-
-  validation {
-    condition     = contains(["managed_identity", "client_secret"], var.auth_mode)
-    error_message = "auth_mode must be managed_identity or client_secret."
-  }
-}
-
 variable "identity_name" {
   type        = string
-  description = "Name of the agent's identity or application."
+  description = "Name of the agent's user-assigned managed identity."
 }
 
 variable "resource_group_name" {
   type        = string
-  default     = null
-  description = "Resource group for the managed identity (managed_identity mode only)."
+  description = "Resource group that holds the identity."
 }
 
 variable "location" {
   type        = string
-  default     = null
-  description = "Azure region for the managed identity (managed_identity mode only)."
+  description = "Azure region."
 }
 
-variable "secret_rotation_days" {
-  type        = number
-  default     = 30
-  description = "client_secret mode: rotate the secret after this many days. The secret expires one day later."
+variable "github_repository" {
+  type        = string
+  description = "GitHub repository (OWNER/NAME) whose agent sessions may use the identity."
+}
+
+variable "federated_subjects" {
+  type        = list(string)
+  description = "Verified OIDC subjects of the agent's tokens for var.github_repository (for example repo:OWNER/NAME:<verified-claim>). No default on purpose."
 
   validation {
-    condition     = var.secret_rotation_days >= 1 && var.secret_rotation_days <= 90
-    error_message = "Use a rotation period between 1 and 90 days."
+    condition     = length(var.federated_subjects) > 0 && alltrue([for s in var.federated_subjects : !can(regex("\\*", s))])
+    error_message = "Provide at least one explicit subject; wildcards are not allowed."
   }
+}
+
+variable "oidc_issuer" {
+  type        = string
+  default     = "https://token.actions.githubusercontent.com"
+  description = "OIDC issuer of the agent's tokens; confirm it against a real session token."
+}
+
+variable "oidc_audience" {
+  type        = string
+  default     = "api://AzureADTokenExchange"
+  description = "Audience the token is requested for."
 }
 
 variable "role_assignments" {

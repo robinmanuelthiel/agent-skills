@@ -8,18 +8,17 @@ separate provisioning principal and inspect a plan before applying.
 
 ## Identity
 
-Create a dedicated identity for the agent; never reuse a developer, CI or deployment
-identity. The Terraform template supports two modes:
+Create a dedicated **user-assigned managed identity** for the agent with federated
+credentials bound to the GitHub repository (template:
+`assets/access/terraform/azure-agent-identity/`). Never reuse a developer, CI or
+deployment identity and never create client secrets for it.
 
-| `auth_mode` | Use when | How the agent signs in |
-| --- | --- | --- |
-| `managed_identity` | Self-hosted Azure VM | Identity attached to the VM; `az login --identity --client-id <id>`; no secret |
-| `client_secret` | Hosted environment without federation (for example the cloud sandbox) | Service principal with an expiring secret stored as a platform secret; `az login --service-principal` |
-
-The secret mode needs explicit user consent (see [access.md](access.md)); keep the
-rotation period short and document the owner. Store the secret by piping
-`terraform output -raw client_secret` into the platform's secret script; never print
-it or put it in a tfvars file, logs or source.
+- Issuer, audience and subject come from the agent's real token claims; the template
+  requires explicit subjects starting with `repo:OWNER/NAME:` and rejects wildcards.
+- The agent signs in with the federated token (for example
+  `az login --service-principal --username <client-id> --tenant <tenant-id> --federated-token <token>`);
+  document how it obtains the token in the agent instructions, never the token itself.
+- Verify sign-in and token refresh inside an agent session before claiming success.
 
 ## Permissions
 
@@ -40,8 +39,7 @@ before any production write grant.
 | Local accounts only | Do not use admin credentials; report the prerequisite (enable Entra integration) |
 
 Inspect with `az aks show --query aadProfile`. Connect with a non-admin kubeconfig:
-`az aks get-credentials`, then `kubelogin convert-kubeconfig -l azurecli` (or `-l msi`
-on a VM with managed identity). Account for private clusters and network rules; a
+`az aks get-credentials`, then `kubelogin convert-kubeconfig -l azurecli`. Account for private clusters and network rules; a
 hosted environment cannot reach a private API server, which is a reason to self-host.
 
 Built-in edit/write roles, pod exec, workloads and service accounts may permit reading
