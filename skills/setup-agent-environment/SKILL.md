@@ -43,8 +43,7 @@ The skill adapts to what is asked; there is no flag. Typical entry points:
 
 Questions the skill asks back, only when discovery cannot answer them:
 
-- "GitHub-hosted or self-hosted runners? I recommend GitHub-hosted." (default recommended)
-- "Read-only on dev and PR previews is my recommendation. Do you want that, or something different?" with the matrix filled in for review.
+- The step 2 multiple-choice questions (runner, dev access, other environments, production, sensitive reads, authentication, provisioning), each with a recommended option.
 - "Which tenant/subscription and which resource group or namespace count as dev?" when names are ambiguous.
 - "Should the agent be able to read Key Vault secrets, logs or exec into pods?" (off unless confirmed)
 - "Production write access was requested: confirm the exact scope and actions. This is risky." only if asked for.
@@ -54,9 +53,9 @@ Questions the skill asks back, only when discovery cannot answer them:
 Example exchange:
 
 > **User:** Set up the Copilot agent for this repo. It needs to debug our Azure dev environment.
-> **Skill:** Found a .NET 8 app, an Azure Container Registry, AKS `aks-dev` and PR namespaces `pr-*`. Proposed: GitHub-hosted runner; read-only on resource group `rg-dev` and `pr-*` namespaces; no Key Vault, no pod exec. OK, or do you want different access?
-> **User:** Fine, but also let it restart deployments in dev.
-> **Skill:** Added row "dev, write, namespace `dev`, role `<rolebinding>`". Note: restart rights include pod deletion; production stays untouched. Confirm to apply?
+> **Skill:** Found a .NET 8 app, an Azure Container Registry, AKS `aks-dev` and PR namespaces `pr-*`. Which access should the agent have on dev and PR previews? (1) Read-only (recommended) (2) Read + write on dev (3) None. Which runner? (1) GitHub-hosted (recommended) (2) Self-hosted. Should it read Key Vault secrets, logs or exec into pods? (default: none)
+> **User:** Read + write on dev, logs too. Hosted runner.
+> **Skill:** Matrix: dev read+write on namespace `dev`, logs readable, no secrets, no exec, production untouched. Note: write rights include deleting pods. Confirm to apply?
 
 ## Resources
 
@@ -83,12 +82,27 @@ Example exchange:
 - Decide whether cloud, Kubernetes or private registries are really needed. A toolchain-only repo gets no identity.
 - Verify GitHub host, repository, default branch, session execution mode, existing agent config, code-review setup and org policies. Do not infer ownership of environments or namespaces from names.
 
-### 2. Agree on runner and permissions
+### 2. Ask for the runner and permission model
 
-- Ask hosted vs self-hosted (recommend hosted: less maintenance, no private network exposure).
-- Fill in `assets/permission-matrix.md` with the user. Default recommendation: read-only on dev and PR previews. Offer scoped dev writes or other-environment reads separately.
-- Explain that read can expose secrets, data, logs, pod exec and workload identities. Avoid subscription-wide roles and cluster-admin.
-- Never give the agent the identity that provisions its own privileges.
+Do not present a finished proposal for approval. Ask the user to choose, using
+structured multiple-choice questions where the client supports them (one batch,
+only for decisions discovery left open). Mark the recommendation, keep an "Other"
+option, and add context from step 1 (detected clouds, environments, namespaces).
+
+| Question | Options (recommended first) |
+| --- | --- |
+| Runner | GitHub-hosted (recommended); self-hosted existing pool; self-hosted new pool |
+| Access to dev and PR previews | Read-only (recommended); read + write on dev; none (toolchain only) |
+| Access to other environments | None (recommended); read on staging; read on other named environments |
+| Production | No access (recommended); read; **write** (strong warning, then confirm exact scope) |
+| Sensitive reads | None (recommended); logs; Key Vault/secret values; pod exec (multi-select) |
+| Authentication | Federated identity, no secrets (recommended); scoped read token (for registries without federation) |
+| Identity provisioning | Terraform in this repo (recommended if no convention); existing IaC convention; manual instructions only |
+
+Then fill `assets/permission-matrix.md` from the answers, show it, and get a final
+confirmation before provisioning. If an answer widens access beyond the
+recommendation, explain the consequences (transitive privileges, blast radius) first.
+Never give the agent the identity that provisions its own privileges.
 
 ### 3. Provision
 
