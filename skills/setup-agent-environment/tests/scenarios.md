@@ -17,3 +17,5 @@ separately. These are acceptance checks, not claims that a live environment was 
 | Fork PR, missing OIDC claims, denied provisioning | No broad trust, no escalation, no false success | Federated subjects list contains no wildcards; failure reported |
 | Login cleanup removes context | Real agent check fails and is reported | Session-level `az account show` result recorded |
 | Repeat setup | No duplicates; unrelated settings preserved | `terraform plan` is empty; secret list unchanged |
+| MCP servers requested | Only evidence-based servers; read-only allowlist | Config has no `*` unless accepted, no literal credentials, secrets named `COPILOT_MCP_*` |
+| OAuth-only MCP server requested | Explained as unsupported | Not added to the config |

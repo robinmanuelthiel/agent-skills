@@ -23,6 +23,8 @@ Ask only when the user chose GitHub Copilot in Actions mode and discovery cannot
 | Runner | GitHub-hosted; self-hosted existing pool; self-hosted new pool |
 | Existing setup workflow | Merge into it; replace it; leave it and report |
 | Agents settings scope | Repository; organization |
+| MCP servers | Recommended set from discovery (multi-select); none beyond the defaults; custom |
+| MCP authentication | Servers without credentials; scoped read-only tokens as `COPILOT_MCP_` secrets |
 
 Self-hosted needs the prerequisites in "GitHub-hosted and self-hosted runners" below.
 Other platforms (for example Claude Code cloud environments) have their own modules
@@ -134,3 +136,39 @@ action's post-job cleanup may remove credentials; turning cleanup off without
 establishing an isolated lifecycle and teardown can leak credentials, especially
 on self-hosted runners. Never place Azure CLI state, kubeconfig or registry
 tokens in caches or snapshots.
+
+## MCP servers
+
+Configured per repository in **Settings, Copilot, MCP servers** (JSON, validated on
+save); the same configuration is shared by the cloud agent, automations and Copilot
+code review. As of this writing there is no documented API for it: give the user the
+JSON to paste, or confirm a current API first. Template: `assets/platforms/github/mcp-config.json`.
+
+Facts (recheck against GitHub's page "Configure MCP servers for your repository"):
+
+- Top-level `mcpServers`; each server needs `tools` (list of names or `*`) and `type` (`local`, `stdio`, `http`, `sse`). Local: `command`, `args`, optional `env`. Remote: `url`, optional `headers`.
+- Secrets and variables are Agents values whose names **must start with `COPILOT_MCP_`**; reference them as `$NAME`, `${NAME}` or `${NAME:-default}`. Set them with `assets/platforms/github/set-agents-config.sh`.
+- The GitHub and Playwright MCP servers are on by default. GitHub MCP uses a token read-only to the current repository; wider access needs a fine-grained PAT (`COPILOT_MCP_GITHUB_PERSONAL_ACCESS_TOKEN`) or a GitHub App.
+- MCP **tools** only (no resources or prompts); remote servers requiring **OAuth** are unsupported; configured tools run without asking for approval. Code review only uses tools marked `readOnlyHint: true`.
+- Firewall: allowlist blocked hosts (for example `api.github.com`) instead of disabling the firewall.
+
+### Choosing meaningful servers
+
+Derive candidates from discovery; do not add servers by habit. Every server adds
+tools the agent can call unattended, and a larger tool list degrades tool selection.
+
+| Evidence in the repository | Candidate |
+| --- | --- |
+| Web UI or e2e tests | Keep default Playwright |
+| Needs reads beyond this repository (other repos, org issues) | GitHub MCP with a scoped read-only token or App |
+| Azure or AKS access agreed in the access module | An Azure MCP server, allowlisting read-only tools only, using the same dedicated identity (never a second, broader one) |
+| Library or framework documentation lookups | A documentation MCP server (for example Context7 or Microsoft Learn) |
+| Issue tracker or design tool referenced in contributing docs | The vendor's MCP server, read-only tools; OAuth-only servers cannot be used |
+| Internal APIs with an MCP server | That server, via a read-only credential |
+
+Rules: pin local packages to a version; allowlist specific read-only tools instead
+of `*` unless the user explicitly accepts the risk; no write tools by default; no
+credentials in the JSON, only `COPILOT_MCP_` references; never reuse a developer
+token. Test by asking the agent session to call each tool, and confirm write
+tools are absent. Do not claim a tool exists without checking the server's
+`tools/list`.

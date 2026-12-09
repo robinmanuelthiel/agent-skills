@@ -56,11 +56,11 @@ Example:
 
 | File | Use when |
 | --- | --- |
-| [references/platforms/github.md](references/platforms/github.md) | Platform setup for GitHub Copilot (workflow, Agents settings, runners, OIDC claims) |
+| [references/platforms/github.md](references/platforms/github.md) | Platform setup for GitHub Copilot (workflow, Agents settings, runners, MCP servers, OIDC claims) |
 | [references/access.md](references/access.md) | The agent needs cloud, cluster or registry access (permission questions) |
 | [references/azure.md](references/azure.md), [other-clouds.md](references/other-clouds.md), [registries.md](references/registries.md) | Provisioning details for access |
 | [references/verification.md](references/verification.md) | Before claiming success |
-| `assets/platforms/github/` | `copilot-setup-steps.yml` (toolchain base) and `set-agents-config.sh` |
+| `assets/platforms/github/` | `copilot-setup-steps.yml` (toolchain base), `set-agents-config.sh` and `mcp-config.json` |
 | `assets/access/` | Permission matrix, Azure identity Terraform, Azure setup steps |
 | `assets/readme-snippet.md` | The documentation entry |
 
@@ -84,7 +84,7 @@ supported platform in the table above can be configured; explain the others.
 
 ### 3. Set up the platform environment
 
-Follow the platform module (GitHub: [references/platforms/github.md](references/platforms/github.md)). It owns that platform's own questions (for GitHub: runner, existing workflow, settings scope), the setup workflow, platform configuration and its limits. Install SDKs/tools using the repository's lockfiles and restore commands; do not upgrade the app to suit the runner. For each GitHub Action used, resolve the latest major with `gh release view -R OWNER/REPO` (SHA pin if the repo requires it); do not copy versions from examples.
+Follow the platform module (GitHub: [references/platforms/github.md](references/platforms/github.md)). It owns that platform's own questions (for GitHub: runner, existing workflow, settings scope, MCP servers), the setup workflow, platform configuration, MCP server configuration and its limits. Install SDKs/tools using the repository's lockfiles and restore commands; do not upgrade the app to suit the runner. For each GitHub Action used, resolve the latest major with `gh release view -R OWNER/REPO` (SHA pin if the repo requires it); do not copy versions from examples.
 
 ### 4. Set up access (only if needed)
 
