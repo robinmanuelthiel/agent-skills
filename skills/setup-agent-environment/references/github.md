@@ -1,0 +1,112 @@
+# GitHub.com Actions sessions
+
+Recheck [GitHub's setup documentation](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment)
+and [Agents configuration](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/configure-secrets-and-variables)
+when using this skill: platform behavior changes.
+
+## Execution mode and workflow
+
+The setup workflow applies to Copilot sessions running on GitHub Actions, not
+Cloud sandbox or custom environment sessions. Explain how to select Actions
+mode in the user's client; where a choice exists, Cloud may be the default.
+The workflow must exist on the default branch for agent sessions to use it.
+
+Create or merge `.github/workflows/copilot-setup-steps.yml`, with one job named
+`copilot-setup-steps`. GitHub currently supports `steps`, `permissions`,
+`runs-on`, `services`, `snapshot`, and `timeout-minutes` (maximum 59) on that
+job; other job settings, including `environment`, are ignored. Use minimum
+permissions: `contents: read` for checkout and `id-token: write` only for OIDC.
+Copilot gets a separate token for its own operations.
+
+Choose triggers intentionally. A normal workflow run and an agent session have
+different secret availability and may have different OIDC claims. Do not expose
+credentials to untrusted pull-request code, or use `pull_request_target` to run
+untrusted code. Ensure dependency lifecycle hooks cannot receive unnecessary
+cloud credentials. Review whether Copilot code review reuses these setup steps;
+use an appropriately minimal dedicated review setup where needed.
+
+If a setup step fails, GitHub skips remaining steps but starts the agent anyway.
+Make failures explicit; document how the user can see setup logs.
+
+## Agents configuration
+
+GitHub now provides repository- and organization-level **Agents** secrets and
+variables. Legacy `copilot` Actions environment values were migrated to
+repository-level Agents settings; do not create a new legacy environment just to
+pass configuration to the agent. Preserve it if another workflow still uses it.
+Agents values are exposed as environment variables to the agent and its setup
+steps; `COPILOT_MCP_` values are restricted to MCP servers. The agent does not
+receive ordinary Actions secrets and variables. Keep normal workflow validation
+credentials separate from runtime agent credentials.
+
+Use variables for non-sensitive values, secrets for credentials, and the most
+restricted repository scope. Check organization-level precedence and existing
+names before changing anything. Never overwrite an existing secret unless the
+owner explicitly requests it or the setup owns it; secret values cannot be read
+back for comparison.
+
+Prefer repository-native IaC if its released provider supports **Agents**
+resources; do not substitute Actions environment resources. Otherwise use the
+documented [Agents variables API](https://docs.github.com/en/rest/agents/variables)
+and [Agents secrets API](https://docs.github.com/en/rest/agents/secrets).
+Check current CLI capabilities: `gh secret set --app agents -R OWNER/REPO NAME`
+reads the secret from standard input. Avoid `--body`, shell history, and logs
+for secret values. For variables, use the Agents API if the installed `gh`
+does not support Agents variables. Read current values before create/update,
+handle pagination and API errors, and do not expose secrets in API request
+arguments. Secret API writes require public-key encryption with LibSodium.
+
+For a repository-level variable, list pages with
+`gh api --paginate 'repos/OWNER/REPO/agents/variables?per_page=30'`, or read
+one with `gh api repos/OWNER/REPO/agents/variables/NAME`. Create it with
+`gh api --method POST repos/OWNER/REPO/agents/variables -f name=NAME -f value=VALUE`;
+update an existing owned variable with
+`gh api --method PATCH repos/OWNER/REPO/agents/variables/NAME -f value=VALUE`.
+Use these only for non-sensitive values and verified targets. Treat 403,
+network failure, and other errors as errors, not as evidence a variable is
+absent. Check the current REST API version and authentication requirements.
+
+Use a separate operator/provisioner to configure GitHub and cloud resources.
+Use existing credentials when sufficient; when ongoing automation needs a
+credential, prefer a repository-restricted GitHub App with only the required
+permissions and short-lived installation tokens. Do not assume the built-in
+workflow token can administer repository secrets. Never expose the App private
+key or provisioning token to the agent.
+
+## GitHub-hosted and self-hosted runners
+
+Recommend a GitHub-hosted runner; ask before selecting self-hosted. Check
+repository and organization policies and actual platform/architecture support.
+When using self-hosted, use the selected runner group/labels or scale-set name
+in `runs-on`; verify repository access and availability. Prefer ephemeral,
+single-use runners without residual credentials or access to unrelated workloads.
+Limit metadata-service, internal network, and host identity access.
+
+GitHub documents that Copilot's integrated firewall is incompatible with
+self-hosted runners and must be disabled for them. Verify replacement network
+controls, allowed Actions/Copilot endpoints, DNS, registry/cloud connectivity,
+proxy and CA requirements first. Obtain confirmation before changing firewall
+settings; if the user or administrator cannot provide adequate controls, stop
+and report the prerequisite. Do not silently weaken network policy. Windows
+also has firewall limitations; check current documentation.
+
+Prefer an existing pool. If none exists, explain prerequisites and ask whether
+to provision runner infrastructure or choose GitHub-hosted instead. Do not
+create a runner pool or change organization policies without the required
+authorization.
+
+## Federation and lifecycle
+
+OIDC requires `id-token: write`, but that permission alone grants no Azure
+access. It permits requesting tokens: constrain who can request them and what
+the cloud trusts. Establish the **actual** issuer, audience and subject for the
+agent session and any intended ordinary workflow runs. Do not assume a legacy
+`environment:copilot` subject or broaden trust to arbitrary PRs. Inspect claims
+without printing or persisting bearer tokens. If supported claims cannot bind
+trust safely, stop and report the limitation.
+
+Verify the login state and token refresh in the agent process after setup. An
+action's post-job cleanup may remove credentials; turning cleanup off without
+establishing an isolated lifecycle and teardown can leak credentials, especially
+on self-hosted runners. Never place Azure CLI state, kubeconfig or registry
+tokens in caches or snapshots.

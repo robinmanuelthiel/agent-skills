@@ -5,6 +5,7 @@ Portable [Agent Skills](https://agentskills.io/specification) by [robinmanuelthi
 | Skill | Purpose | Requirements |
 | --- | --- | --- |
 | [`ci-optimization`](skills/ci-optimization/SKILL.md) | Audit and speed up CI/CD pipelines and cut their cost | None; the optional run-history collector needs Python 3.9+ and `gh` |
+| [`setup-agent-environment`](skills/setup-agent-environment/SKILL.md) | Set up a repository's cloud coding-agent environment: tools, private registries, least-privilege cloud identities and verification (GitHub Copilot Actions) | Authenticated `gh` with repo admin access; cloud provider tools for Azure/AKS |
 | [`youtube-transcript-downloader`](skills/youtube-transcript-downloader/SKILL.md) | Download YouTube subtitles/captions as clean text | `yt-dlp` and Python 3 (`brew install yt-dlp`) |
 
 ## Quick start
