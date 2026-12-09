@@ -15,7 +15,6 @@ anything else to this skill. Agents using the skill do not need this file.
 | `assets/platforms/<platform>/` | Scripts and templates for one platform | One platform |
 | `assets/access/permission-matrix.md` | Agnostic matrix plus one section per cloud | Shared |
 | `assets/access/terraform/<cloud>-agent-identity/` | Identity template for one cloud | One cloud |
-| `tests/scenarios.md` | Acceptance scenarios | Shared |
 
 Keep `SKILL.md` free of platform and cloud details; it only links to modules.
 
@@ -31,7 +30,6 @@ Keep `SKILL.md` free of platform and cloud details; it only links to modules.
    the frontmatter `description` so the skill triggers for the new platform.
 5. State how the platform's tokens are federated (issuer, subject) so the cloud
    modules can bind trust to them.
-6. Add scenarios for the platform to `tests/scenarios.md`.
 
 ## Adding a cloud
 
@@ -45,7 +43,6 @@ Keep `SKILL.md` free of platform and cloud details; it only links to modules.
    agnostic matrix rows to that cloud's scopes and roles.
 4. Link the new reference from `references/access.md` and the resources table in
    `SKILL.md`; add firewall hosts for the cloud to the platform modules.
-5. Add scenarios to `tests/scenarios.md`.
 
 ## Rules for every change
 
