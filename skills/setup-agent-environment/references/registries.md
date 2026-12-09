@@ -1,25 +1,21 @@
 # Private package and image registries
 
-Discover the actual package manager, lockfile, feeds, registry hosts, and CI
-restore behavior. Authenticate before the first private restore. Keep tokens
-and credentials scoped to the required registry host and repository; do not
+Discover the actual package manager, lockfile, feeds, registry hosts and CI restore
+behavior. Keep credentials scoped to the required registry host and repository; do not
 send them to a public fallback registry or put them in committed configuration.
 
-Prefer the provider's short-lived workload federation or scoped read token when
-it supports **downloads**. Verify that the authentication mechanism covers
-consumption: trusted publishing alone does not establish read access. When a
-passwordless method is unavailable, obtain a read-only credential with expiry,
-rotation and an owner; do not silently reuse a developer or deployment token.
-Do not grant publishing, pushing, deletion or administration by default.
+- **Credential:** prefer a host identity on a self-hosted environment if the registry
+  supports it (for example Azure Artifacts or ACR with a managed identity). Otherwise
+  use a dedicated, read-only token with expiry, rotation and an owner, stored as a
+  platform secret. Do not reuse a developer or deployment token. No publish, push,
+  delete or admin rights by default.
+- **Network:** add the registry host to the platform's allowlist.
+- **Usage:** tell the agent how to authenticate in the repository's agent instructions
+  using the credential provider or a temporary user-level configuration that reads the
+  secret from the environment; never write the token into committed files.
+- **Install hooks:** treat npm lifecycle scripts and other install hooks as untrusted
+  code that can read the environment, including secrets.
 
-Configure the relevant package manager's supported credential provider or
-temporary user-level configuration. Consider npm lifecycle scripts and other
-install hooks as untrusted code with access to the runner environment; avoid
-exposing cloud credentials to them unnecessarily. Do not cache credential
-files, home directories containing tokens, or authenticated Docker config.
-Ensure ephemeral credentials survive only as long as needed and are removed
-from persistent self-hosted runners.
-
-Test a real authenticated restore/pull, then check that publishing or push is
-not authorized when read-only is requested. Distinguish auth failures from
-network or package-resolution failures without printing credential values.
+Test a real authenticated restore/pull in an agent session, then check that publishing
+or push is denied when read-only was requested. Distinguish authentication failures
+from network or package-resolution failures without printing credential values.

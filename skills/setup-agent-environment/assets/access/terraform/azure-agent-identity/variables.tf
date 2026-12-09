@@ -1,25 +1,38 @@
+variable "auth_mode" {
+  type        = string
+  description = "managed_identity (self-hosted VM, passwordless) or client_secret (hosted environment without federation)."
+
+  validation {
+    condition     = contains(["managed_identity", "client_secret"], var.auth_mode)
+    error_message = "auth_mode must be managed_identity or client_secret."
+  }
+}
+
 variable "identity_name" {
   type        = string
-  description = "Name of the agent's user-assigned managed identity."
+  description = "Name of the agent's identity or application."
 }
 
 variable "resource_group_name" {
   type        = string
-  description = "Resource group that holds the identity."
+  default     = null
+  description = "Resource group for the managed identity (managed_identity mode only)."
 }
 
 variable "location" {
   type        = string
-  description = "Azure region."
+  default     = null
+  description = "Azure region for the managed identity (managed_identity mode only)."
 }
 
-variable "federated_subjects" {
-  type        = list(string)
-  description = "Verified OIDC subjects allowed to use the identity, e.g. repo:OWNER/REPO:<verified-claim>. No default on purpose."
+variable "secret_rotation_days" {
+  type        = number
+  default     = 30
+  description = "client_secret mode: rotate the secret after this many days. The secret expires one day later."
 
   validation {
-    condition     = length(var.federated_subjects) > 0 && alltrue([for s in var.federated_subjects : !can(regex("\\*", s))])
-    error_message = "Provide at least one explicit subject; wildcards are not allowed."
+    condition     = var.secret_rotation_days >= 1 && var.secret_rotation_days <= 90
+    error_message = "Use a rotation period between 1 and 90 days."
   }
 }
 
@@ -33,8 +46,8 @@ variable "role_assignments" {
   description = <<-EOT
     Least-privilege grants from the confirmed permission matrix. Example:
     { dev_reader = { scope = "<rg id>", role = "Reader", reason = "agent debugging of dev" } }
-    For AKS add e.g. "Azure Kubernetes Service Cluster User Role" on the cluster, plus an
-    Azure RBAC Reader role scoped to the namespace if the cluster uses Azure RBAC.
+    For AKS add "Azure Kubernetes Service Cluster User Role" on the cluster, plus a
+    namespace-scoped reader role when the cluster uses Azure RBAC.
     Avoid Owner, Contributor, User Access Administrator and subscription-wide scopes.
   EOT
 }

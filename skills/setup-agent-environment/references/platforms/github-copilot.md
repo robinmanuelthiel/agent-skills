@@ -1,0 +1,155 @@
+# GitHub Copilot cloud agent
+
+Scope: the cloud agent's **cloud sandbox** (GitHub-hosted) and, when self-hosting is
+wanted, a **custom environment** (a host you run). Sessions that run in GitHub Actions
+are out of scope: do not create or edit `copilot-setup-steps.yml`. If one exists,
+leave it and note that it does not affect cloud sandbox sessions.
+
+## Volatile facts (recheck before relying on them)
+
+Recorded December 2026 from GitHub Docs ("About cloud sandboxes", "Create a custom
+environment", "Configure secrets and variables", "Customize the firewall",
+"Configure MCP servers"). Platform behavior changes; verify before acting.
+
+- The cloud sandbox has **no documented setup file, image or setup script**. Tools are
+  installed by the agent at runtime; the repository steers this through its
+  instructions and the firewall allowlist.
+- In the cloud sandbox only Agents **secrets** are available, not Agents variables.
+- No OIDC or federated sign-in is documented for the cloud sandbox.
+- Cloud sandboxes are governed by the **Copilot in the cloud** policy (org or
+  enterprise); they are billed for compute, memory and snapshot storage.
+- Custom environments are installed with the prerelease Copilot CLI and need a
+  Copilot license plus access to custom environments. Secrets, firewall and MCP
+  behavior in custom environments are not documented.
+- The session environment is chosen when a session starts and cannot be changed later.
+
+## Questions for this platform
+
+Ask only what discovery cannot answer. Recommendation first, always allow "Other".
+
+| Question | Options (recommended first) |
+| --- | --- |
+| Where should the agent run? | Cloud sandbox (GitHub-hosted); self-hosted custom environment on a dedicated Linux VM; custom environment in a codespace |
+| Settings scope | Repository; organization |
+| Internet access | Firewall on with the recommended allowlist plus required hosts; custom rules only; firewall off (strongly discouraged) |
+| MCP servers | Recommended set from discovery (multi-select); defaults only; custom |
+
+Recommend the cloud sandbox unless discovery shows a need it cannot meet: private
+network access, tools that cannot be installed at runtime, or passwordless cloud
+access through a host identity.
+
+## Cloud sandbox
+
+What a repository can configure:
+
+1. **Instructions** so the agent prepares itself: add the exact toolchain install and
+   restore commands, versions (from the repository's version files) and verification
+   commands to the repository's agent instructions (`AGENTS.md` or
+   `.github/copilot-instructions.md`, whichever the repository uses). Keep them short
+   and runnable. Never include credential values.
+2. **Agents secrets** (see below), only for access the user agreed in the access module.
+3. **Firewall allowlist** for every host the toolchain, private registries and agreed
+   cloud endpoints need.
+4. **MCP servers** (see below).
+
+Personal dotfiles (a `.copilot` directory in the user's dotfiles repository) are a
+per-user feature; mention them, do not configure them for the repository.
+
+## Self-hosted custom environment
+
+Only when the user chose it. The user owns the host, its tools, updates and lifecycle.
+
+- **Dedicated Linux VM** (preferred for self-hosting): install the Copilot CLI, sign in
+  and register the host:
+
+  ```sh
+  npm install -g @github/copilot@prerelease   # or: brew install copilot-cli@prerelease
+  copilot login
+  copilot --environment-host "HOST-NAME"
+  ```
+
+  Provision the toolchain with the repository's IaC or configuration management. Use a
+  host dedicated to the agent: no other workloads, no personal or deployment
+  credentials, patched, with egress restricted by your own network controls (the
+  Copilot firewall is not documented for custom environments). On Azure, attach the
+  agent's **user-assigned managed identity** to the VM for passwordless access; see
+  [azure.md](../azure.md).
+- **Codespace**: start from `assets/platforms/github/devcontainer.json` (copilotd
+  feature plus the repository's toolchain), then
+  `gh codespace create -r OWNER/REPOSITORY -b BRANCH`. Logs:
+  `/workspaces/.copilotd/logs/copilotd.log`. A codespace has no cloud host identity.
+
+Users select the host under **Environments** in a client that supports custom
+environments. Closing a client does not stop the host; document who stops, updates
+and deletes it.
+
+## Agents secrets
+
+- Repository level: Settings, Security, Secrets and variables, **Agents** (repo admin).
+  Organization level: org owner, with repository access All, Private or Selected.
+  The lowest level wins (repository overrides organization).
+- Names: letters, digits, underscore; not starting with `GITHUB_` or a digit;
+  case-insensitive. Values are exposed to the agent as environment variables, except
+  names starting with `COPILOT_MCP_`, which only MCP servers receive. Values are
+  masked in session logs.
+- The agent does not receive Actions, Codespaces or Dependabot secrets.
+- Set secrets with `assets/platforms/github/set-agents-config.sh` (value on stdin,
+  refuses to overwrite). Never overwrite a secret the setup does not own; values
+  cannot be read back for comparison.
+- Every secret is readable by the agent and by anything it runs. Store only scoped,
+  expiring, read-only credentials agreed in the access module.
+
+## Firewall
+
+Settings, Copilot, **Internet access** ("Copilot in the cloud" section). Organization
+settings can enforce the firewall, the recommended allowlist and whether repository
+rules are allowed; repository toggles only work when the organization lets
+repositories decide.
+
+- Keep the firewall on with the recommended allowlist. Add only hosts that discovery
+  proves necessary: private registries, agreed cloud endpoints (for Azure:
+  `login.microsoftonline.com`, `management.azure.com`, the AKS API server), and
+  documentation hosts. Prefer URL entries (scheme and path limited) over domains.
+- Changes apply to new sessions only. Blocked requests are reported in the pull
+  request or a comment; use that to refine the list, not to disable the firewall.
+- The firewall covers the agent's shell and the built-in Playwright server, not other
+  MCP servers. It is not a complete security boundary.
+- Ask before turning the firewall off; if the organization enforces settings, report
+  what an org owner must change.
+
+## MCP servers
+
+Configured per repository in **Settings, Copilot, MCP servers** (JSON, validated on
+save); shared by the cloud agent, automations and Copilot code review. No API is
+documented: give the user the JSON to paste, or confirm a current API first.
+Template: `assets/platforms/github/mcp-config.json`.
+
+- Top-level `mcpServers`; each server needs `tools` (names or `*`) and `type`
+  (`local`, `stdio`, `http`, `sse`). Local: `command`, `args`, optional `env`.
+  Remote: `url`, optional `headers`.
+- Credentials are Agents **secrets** named `COPILOT_MCP_*`, referenced as `$NAME`,
+  `${NAME}` or `${NAME:-default}`.
+- GitHub and Playwright MCP servers are on by default. GitHub MCP is read-only on the
+  current repository; wider access needs a fine-grained PAT
+  (`COPILOT_MCP_GITHUB_PERSONAL_ACCESS_TOKEN`) or a GitHub App, stored as secrets.
+- Tools only (no resources or prompts); remote servers that require **OAuth** are not
+  supported; configured tools run without asking. Code review uses only tools marked
+  `readOnlyHint: true`.
+
+### Choosing meaningful servers
+
+Derive candidates from discovery; do not add servers by habit. Every server adds
+tools the agent calls unattended, and long tool lists degrade tool selection.
+
+| Evidence in the repository | Candidate |
+| --- | --- |
+| Web UI or e2e tests | Keep the default Playwright server |
+| Needs reads beyond this repository | GitHub MCP with a scoped read-only token or App |
+| Azure access agreed in the access module | An Azure MCP server with read-only tools, using the same dedicated identity |
+| Library or framework documentation lookups | A documentation server (for example Context7 or Microsoft Learn) |
+| Issue tracker or design tool in contributing docs | The vendor's server, read-only tools; OAuth-only servers cannot be used |
+| Internal APIs with an MCP server | That server, with a read-only credential |
+
+Pin local packages to a version; allowlist specific read-only tools instead of `*`
+unless the user accepts the risk; no write tools by default; no literal credentials
+in the JSON. Take tool names from the server's `tools/list`, never guess them.

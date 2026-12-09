@@ -1,10 +1,14 @@
 # AWS, GCP and other clouds
 
-No template yet; apply the same model as [azure.md](azure.md): a dedicated identity
-for the agent, GitHub OIDC federation instead of stored keys, a separate provisioner,
-and the permission matrix from `assets/access/permission-matrix.md`.
+No template yet. Apply the model from [access.md](access.md) and [azure.md](azure.md):
+a dedicated identity for the agent, a separate provisioner, and the permission matrix
+from `assets/access/permission-matrix.md`.
 
-- **AWS:** IAM role trusted via the GitHub OIDC provider, trust policy pinned to the verified `sub` and `aud`; attach read-only policies scoped to named resources; use `aws-actions/configure-aws-credentials`.
-- **GCP:** Workload Identity Federation pool/provider with an attribute condition on the repository, a dedicated service account with narrowly scoped viewer roles; use `google-github-actions/auth`.
+| Cloud | Self-hosted VM (passwordless) | Hosted without federation (secret fallback) |
+| --- | --- | --- |
+| AWS | Instance profile role on the agent's EC2 host | Dedicated IAM user or role with read-only policies on named resources; short-lived access keys, rotation, owner |
+| GCP | Dedicated service account attached to the VM | Service account key only if unavoidable; prefer no access |
 
-Verify subject/claims, effective permissions and denied operations as in [verification.md](verification.md). If unsure of current provider behavior, check the provider's documentation first.
+Grant read-only roles scoped to named resources. Verify effective permissions and
+denied operations as in [verification.md](verification.md). Check the provider's
+current documentation before provisioning.
