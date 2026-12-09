@@ -1,0 +1,115 @@
+# Template for .github/workflows/copilot-setup-steps.yml (Copilot cloud agent, Actions mode).
+#
+# Prepares every Actions-mode agent session: toolchain from the parity table, private
+# registry and Azure sign-in with federated credentials (no stored credentials), and a
+# non-destructive verification. Delete every block marked OPTIONAL that the repository
+# does not need. Replace <PLACEHOLDERS>. Resolve each action's current major version with
+# `gh release view -R OWNER/REPO`; the versions below are examples, not truth.
+#
+# Takes effect only once merged to the default branch, and only for sessions started in
+# **Actions** mode (cloud sandbox sessions ignore this file).
+name: Copilot Setup Steps
+
+on:
+  # Lets maintainers validate the workflow. A plain run is NOT proof of agent behavior:
+  # its OIDC subject can differ from an agent session's (see references/platforms/github-copilot.md).
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  # The job MUST be named copilot-setup-steps. Only steps, permissions, runs-on, services,
+  # snapshot and timeout-minutes are honored for agent sessions; other keys (including
+  # `environment:`) are ignored there.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest # or the agreed self-hosted runner labels / scale set
+    timeout-minutes: 20 # maximum 59
+    permissions:
+      contents: read
+      id-token: write # OPTIONAL: only for federated sign-in (Azure, JFrog); remove otherwise
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # --- Toolchain (one step per parity-table row; use the repository's versions) ---
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm via Corepack (version from package.json packageManager)
+        run: corepack enable && corepack install
+
+      # - name: Set up .NET SDK
+      #   uses: actions/setup-dotnet@v5
+      #   with:
+      #     global-json-file: global.json
+
+      # --- OPTIONAL: JFrog Artifactory with OIDC (no stored token) ---
+      # Requires the OIDC integration and identity mapping from
+      # assets/access/terraform/jfrog-agent-oidc/. The mapping's expires_in must cover the
+      # whole agent session, not just setup.
+      - name: Sign in to JFrog (OIDC)
+        id: jfrog
+        uses: jfrog/setup-jfrog-cli@v4
+        env:
+          JF_URL: ${{ secrets.JFROG_URL }}
+        with:
+          oidc-provider-name: ${{ secrets.JFROG_OIDC_PROVIDER_NAME }}
+
+      - name: Point the package manager at Artifactory (user-level, never committed)
+        env:
+          JFROG_TOKEN: ${{ steps.jfrog.outputs.oidc-token }}
+        run: |
+          # Host and repository path come from the repository's committed .npmrc.
+          npm config set --location=user \
+            "//<ARTIFACTORY_HOST>/artifactory/api/npm/<NPM_REPOSITORY>/:_authToken" "$JFROG_TOKEN"
+
+      - name: Restore dependencies
+        run: pnpm install --frozen-lockfile
+
+      # --- OPTIONAL: Azure with federated credentials ---
+      # Identity from assets/access/terraform/azure-agent-identity/ (secrets set by its github.tf).
+      - name: Azure login (federated credentials)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # --- OPTIONAL: AKS with a non-admin kubeconfig ---
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: <PINNED_VERSION>
+
+      - name: Connect kubectl to the AKS cluster
+        run: |
+          az aks get-credentials \
+            --name "${{ secrets.AKS_NAME }}" \
+            --resource-group "${{ secrets.AKS_RESOURCE_GROUP }}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      # --- Verification: prove the agreed access and its limits; never print tokens ---
+      - name: Verify environment
+        run: |
+          node --version && pnpm --version
+          az account show --query "{subscription:name, identity:user.name}" -o table
+          kubectl auth can-i get pods --namespace <DEV_NAMESPACE>
+          # Expected denial proves least privilege (a "no" is not a failure):
+          kubectl auth can-i create deployments --namespace <DEV_NAMESPACE> || true
+
+      # --- DIAGNOSTIC (temporary): show the OIDC claims of THIS run, not the token ---
+      # Run once inside a real agent session to learn the subject for the federated
+      # credentials, then remove.
+      # - name: Show OIDC claims
+      #   run: |
+      #     curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+      #       "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
+      #     | python3 -c 'import sys,json,base64; t=json.load(sys.stdin)["value"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(t+"=="*2)); print({k:c.get(k) for k in ("iss","aud","sub","ref","event_name","environment","job_workflow_ref")})'

@@ -5,6 +5,7 @@ Portable [Agent Skills](https://agentskills.io/specification) by [robinmanuelthi
 | Skill | Purpose | Requirements |
 | --- | --- | --- |
 | [`ci-optimization`](skills/ci-optimization/SKILL.md) | Audit and speed up CI/CD pipelines and cut their cost | None; the optional run-history collector needs Python 3.9+ and `gh` |
+| [`setup-agent-environment`](skills/setup-agent-environment/SKILL.md) | Set up a cloud coding agent's environment to match local development: SDKs and tools, private registries (for example JFrog Artifactory) and Azure access via federated credentials, secrets, firewall, MCP servers, runners and verification (GitHub Copilot cloud agent, Actions mode) | Authenticated `gh` with repo admin access; Terraform and provider access (Azure, JFrog) for identities |
 | [`youtube-transcript-downloader`](skills/youtube-transcript-downloader/SKILL.md) | Download YouTube subtitles/captions as clean text | `yt-dlp` and Python 3 (`brew install yt-dlp`) |
 
 ## Quick start
