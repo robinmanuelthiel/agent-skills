@@ -21,7 +21,7 @@ every platform; platform specifics live in `references/platforms/`.
 
 Never proceed past these without an explicit user answer:
 
-1. Choosing the platform when more than one fits.
+1. Choosing the platform, but only when it is not clear from the prompt or context.
 2. Changing the runner type or creating a runner pool (GitHub only; see its module).
 3. Granting anything beyond read-only on dev and PR previews.
 4. Any **production** write grant: warn strongly, confirm exact scope and actions.
@@ -76,7 +76,10 @@ Example:
 
 ### 2. Choose the platform
 
-Ask which agent platform to set up if it is not obvious from the request. Only the
+Infer the platform from the request and context first: the user naming it ("Copilot",
+"Claude Code"), existing `.github/workflows/copilot-setup-steps.yml` or agent config,
+the repository host. If it is clear, state it in one line and continue without asking.
+Ask only when it is genuinely ambiguous or unstated and not inferable. Only the
 supported platform in the table above can be configured; explain the others.
 
 ### 3. Set up the platform environment

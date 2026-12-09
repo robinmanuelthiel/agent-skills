@@ -53,4 +53,4 @@ credentials. Read [verification](verification.md) before claiming success.
 | Local accounts only | Do not use admin credentials; report the prerequisite (enable Entra integration) |
 
 Inspect with `az aks show --query aadProfile`. Templates for the identity and role
-grants: `assets/terraform/azure-agent-identity/`.
+grants: `assets/access/terraform/azure-agent-identity/`.
