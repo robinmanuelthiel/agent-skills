@@ -1,0 +1,32 @@
+# Access: permission model, identities and registries
+
+Optional module, independent of the agent platform. Run it only when discovery shows
+the agent needs cloud, cluster, or private-registry access. A toolchain-only setup
+skips it entirely and gets no identity.
+
+## Ask the user to choose
+
+Use structured multiple-choice questions where the client supports them (one batch,
+only for decisions discovery left open). Recommendation first, always an "Other",
+context from discovery in the question text.
+
+| Question | Options (recommended first) |
+| --- | --- |
+| Access to dev and PR previews | Read-only; read + write on dev; none |
+| Access to other environments | None; read on staging; read on other named environments |
+| Production | No access; read; **write** (strong warning, then confirm exact scope) |
+| Sensitive reads (multi-select) | None; logs; secret values; pod exec |
+| Authentication | Federated identity, no secrets; scoped read token (registries without federation) |
+| Provisioning | Terraform in this repo (if no convention); existing IaC convention; manual instructions only |
+
+Fill `assets/access/permission-matrix.md` from the answers, show it, and get a final
+confirmation before provisioning. If an answer widens access beyond the
+recommendation, first explain the consequences (transitive privileges, blast radius).
+Never give the agent the identity that provisions its own privileges.
+
+## Then
+
+1. Provision per [azure.md](azure.md) (templates in `assets/access/terraform/`) or [other-clouds.md](other-clouds.md); private packages per [registries.md](registries.md).
+2. Add the access steps (`assets/access/azure-setup-steps.yml`) to the platform's setup workflow and store identifiers as variables via the platform module.
+3. The OIDC subject the cloud must trust is platform specific: take it from the platform reference (for GitHub, [github.md](platforms/github.md)), verified, not guessed.
+4. Verify per [verification.md](verification.md).

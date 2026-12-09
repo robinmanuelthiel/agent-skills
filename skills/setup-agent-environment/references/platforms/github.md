@@ -14,6 +14,20 @@ Recheck [GitHub's setup documentation](https://docs.github.com/en/enterprise-clo
 and [Agents configuration](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/configure-secrets-and-variables)
 when using this skill: platform behavior changes.
 
+## Questions for this platform
+
+Ask only when the user chose GitHub Copilot in Actions mode and discovery cannot answer:
+
+| Question | Options (recommended first) |
+| --- | --- |
+| Runner | GitHub-hosted; self-hosted existing pool; self-hosted new pool |
+| Existing setup workflow | Merge into it; replace it; leave it and report |
+| Agents settings scope | Repository; organization |
+
+Self-hosted needs the prerequisites in "GitHub-hosted and self-hosted runners" below.
+Other platforms (for example Claude Code cloud environments) have their own modules
+and questions; do not ask GitHub runner questions for them.
+
 ## Execution mode and workflow
 
 The setup workflow applies to Copilot sessions running on GitHub Actions, not
