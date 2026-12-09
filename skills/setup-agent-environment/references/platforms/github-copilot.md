@@ -31,7 +31,7 @@ Ask only what discovery cannot answer. Recommendation first, always allow "Other
 
 | Question | Options (recommended first) |
 | --- | --- |
-| Where should the agent run? | Cloud sandbox (GitHub-hosted); self-hosted custom environment on a dedicated Linux VM; custom environment in a codespace |
+| Where should the agent run? | Cloud sandbox (GitHub-hosted); self-hosted custom environment on a dedicated Linux machine |
 | Settings scope | Repository; organization |
 | Internet access | Firewall on with the recommended allowlist plus required hosts; custom rules only; firewall off (strongly discouraged) |
 | MCP servers | Recommended set from discovery (multi-select); defaults only; custom |
@@ -60,25 +60,19 @@ per-user feature; mention them, do not configure them for the repository.
 
 Only when the user chose it. The user owns the host, its tools, updates and lifecycle.
 
-- **Dedicated Linux VM** (preferred for self-hosting): install the Copilot CLI, sign in
-  and register the host:
+On a dedicated Linux machine, install the Copilot CLI, sign in and register the host:
 
-  ```sh
-  npm install -g @github/copilot@prerelease   # or: brew install copilot-cli@prerelease
-  copilot login
-  copilot --environment-host "HOST-NAME"
-  ```
+```sh
+npm install -g @github/copilot@prerelease   # or: brew install copilot-cli@prerelease
+copilot login
+copilot --environment-host "HOST-NAME"
+```
 
-  Provision the toolchain with the repository's IaC or configuration management. Use a
-  host dedicated to the agent: no other workloads, no personal or deployment
-  credentials, patched, with egress restricted by your own network controls (the
-  Copilot firewall is not documented for custom environments). Cloud access uses the
-  same federated identity as the cloud sandbox; see [azure.md](../azure.md).
-- **Codespace**: start from `assets/platforms/github/devcontainer.json` (copilotd
-  feature plus the repository's toolchain), then
-  `gh codespace create -r OWNER/REPOSITORY -b BRANCH`. Logs:
-  `/workspaces/.copilotd/logs/copilotd.log`.
-
+Provision the toolchain with the repository's IaC or configuration management. Use a
+host dedicated to the agent: no other workloads, no personal or deployment
+credentials, patched, with egress restricted by your own network controls (the
+Copilot firewall is not documented for custom environments). Cloud access uses the
+same federated identity as the cloud sandbox; see [azure.md](../azure.md).
 Users select the host under **Environments** in a client that supports custom
 environments. Closing a client does not stop the host; document who stops, updates
 and deletes it.
@@ -122,10 +116,34 @@ repositories decide.
 
 ## MCP servers
 
-Configured per repository in **Settings, Copilot, MCP servers** (JSON, validated on
-save); shared by the cloud agent, automations and Copilot code review. No API is
-documented: give the user the JSON to paste, or confirm a current API first.
-Template: `assets/platforms/github/mcp-config.json`.
+MCP servers are a **GitHub repository setting**, not a file in the repository:
+**Settings, Copilot, MCP servers**, field "MCP configuration" (JSON, validated on
+save). It is shared by the cloud agent, automations and Copilot code review. No API
+is documented, so compose the JSON, give it to the user to paste and save there
+(or enter it with their approval in a browser session they control), and set the
+referenced `COPILOT_MCP_*` secrets. Never commit the configuration to the repository.
+
+Shape of the setting (replace the examples with the chosen servers):
+
+```json
+{
+  "mcpServers": {
+    "docs": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "tools": ["<read_only_tool_name>"],
+      "headers": { "Authorization": "$COPILOT_MCP_DOCS_TOKEN" }
+    },
+    "internal-api": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "<package>@<pinned-version>"],
+      "env": { "API_KEY": "$COPILOT_MCP_INTERNAL_API_KEY" },
+      "tools": ["<read_only_tool_name>"]
+    }
+  }
+}
+```
 
 - Top-level `mcpServers`; each server needs `tools` (names or `*`) and `type`
   (`local`, `stdio`, `http`, `sse`). Local: `command`, `args`, optional `env`.

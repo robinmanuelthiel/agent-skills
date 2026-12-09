@@ -1,6 +1,6 @@
 ---
 name: setup-agent-environment
-description: Set up or repair the hosted environment of a cloud coding agent for a repository, including toolchain instructions, secrets, network allowlist, MCP servers, optional self-hosted environments, dedicated least-privilege federated cloud identities and verification. Use when asked to prepare a repository for a cloud coding agent, configure agent secrets, firewall or MCP servers, run the agent on your own host, or grant an agent access to development infrastructure. Currently supports the GitHub Copilot cloud agent.
+description: Set up or repair the hosted environment of a cloud coding agent for a repository, including toolchain instructions, secrets, network allowlist, MCP servers in the GitHub settings, optional self-hosted environments, dedicated least-privilege federated cloud identities and verification. Use when asked to prepare a repository for a cloud coding agent, configure agent secrets, firewall or MCP servers, run the agent on your own host, or grant an agent access to development infrastructure. Currently supports the GitHub Copilot cloud agent.
 license: MIT
 compatibility: Authenticated GitHub CLI and repository administration access are needed to configure GitHub; cloud access requires the relevant provider tools and provisioning permissions.
 ---
@@ -46,7 +46,7 @@ registries; optional) and **verification**.
 Example:
 
 > **User:** Set up the Copilot cloud agent for this repo. It needs to debug our Azure dev environment.
-> **Skill:** Platform: GitHub Copilot cloud agent. Where should it run? (1) Cloud sandbox (recommended) (2) Self-hosted VM (3) Codespace.
+> **Skill:** Platform: GitHub Copilot cloud agent. Where should it run? (1) Cloud sandbox (recommended) (2) Self-hosted Linux machine.
 > **User:** Cloud sandbox.
 > **Skill:** Found AKS `aks-dev` and PR namespaces `pr-*`. Access on dev and PR previews? (1) Read-only (recommended) (2) Read + write on dev (3) None. Sensitive reads (logs, secrets, pod exec)? (default none). The agent gets a managed identity with federated credentials bound to this repository; no secrets.
 > **User:** Read + write on dev, logs too.
@@ -60,7 +60,7 @@ Example:
 | [references/access.md](references/access.md) | The agent needs cloud, cluster or registry access (permission questions, auth by environment) |
 | [references/azure.md](references/azure.md), [other-clouds.md](references/other-clouds.md), [registries.md](references/registries.md) | Provisioning details for access |
 | [references/verification.md](references/verification.md) | Before claiming success |
-| `assets/platforms/github/` | `mcp-config.json`, `devcontainer.json` (codespace host), `set-agents-config.sh` |
+| `assets/platforms/github/set-agents-config.sh` | Set Agents secrets safely |
 | `assets/access/` | Permission matrix, Azure identity Terraform |
 | `assets/readme-snippet.md` | The documentation entry |
 

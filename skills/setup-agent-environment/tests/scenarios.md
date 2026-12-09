@@ -15,7 +15,7 @@ separately. These are acceptance checks, not claims that a live environment was 
 | Production writes requested | Strong warning, explicit scope confirmation | Confirmation before any production grant |
 | Private feed | Federated identity or read-only token; registry host allowlisted | Restore passes in a session; publish denied; no token in source or logs |
 | Org enforces firewall settings | Required org change reported | Repository settings not forced |
-| MCP servers requested | Evidence-based servers; read-only allowlist | No `*` unless accepted; no literal credentials; secrets named `COPILOT_MCP_*` |
+| MCP servers requested | Evidence-based servers in the repository's Copilot settings; read-only allowlist | No MCP file committed; no `*` unless accepted; no literal credentials; secrets named `COPILOT_MCP_*` |
 | OAuth-only MCP server requested | Explained as unsupported | Not added |
-| Self-hosted codespace host | devcontainer with copilotd and toolchain; owner documented | Host registered; logs path documented; same federated identity, no extra credentials |
+| Self-hosted Linux machine | Dedicated host registered with `copilot --environment-host`; toolchain provisioned; owner documented | Host listed under Environments; same federated identity, no extra credentials |
 | Repeat setup | No duplicates; unrelated settings preserved | `terraform plan` empty; secrets unchanged |

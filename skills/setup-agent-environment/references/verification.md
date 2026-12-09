@@ -1,6 +1,6 @@
 # Verify and hand off
 
-1. Validate changed files: instructions, MCP JSON, devcontainer, IaC (format,
+1. Validate changed files: instructions, MCP JSON (before it is saved in the settings), IaC (format,
    validate, inspect a plan for scope and unrelated changes).
 2. Verify the identity, effective roles and scopes without printing secrets or tokens.
    Allow bounded retries for documented role propagation. Verify non-admin Kubernetes
