@@ -14,9 +14,10 @@
    distinguish forbidden from unauthenticated, unreachable or missing. Never attempt
    destructive production operations to prove denial.
 5. **Real agent session.** Start a new session in the chosen environment (settings
-   apply to new sessions only) and have the agent: install the toolchain from the
-   instructions, restore dependencies, run the smallest build and test, sign in with
-   the federated identity, list its MCP tools and call one read-only tool per server
+   apply to new sessions only) and have the agent: work through the parity table
+   (each tool present at the expected version), sign in with the federated identity,
+   restore dependencies including private feeds, run the documented build, test and
+   lint, list its MCP tools and call one read-only tool per server
    (write tools must be absent), and run the boundary checks from step 4. Review
    blocked-host warnings and refine the allowlist.
 6. **Repeatability and revocation.** Rerun the setup: no duplicate identities, grants

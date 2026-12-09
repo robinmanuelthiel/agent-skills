@@ -16,8 +16,10 @@ environment", "Configure secrets and variables", "Customize the firewall",
   instructions and the firewall allowlist.
 - In the cloud sandbox only Agents **secrets** are available, not Agents variables.
 - Cloud access uses federated credentials bound to the repository. GitHub's cloud
-  sandbox pages do not document the token's issuer and subject: inspect them in a
-  real session before creating the federated credential.
+  sandbox pages do not document **how the agent obtains an OIDC token, nor its issuer
+  and subject**. This is the first thing to establish in a real session; until it
+  is, federated cloud and registry access is unverified, and the skill reports it as
+  a blocker rather than falling back to stored secrets.
 - Cloud sandboxes are governed by the **Copilot in the cloud** policy (org or
   enterprise); they are billed for compute, memory and snapshot storage.
 - Custom environments are installed with the prerelease Copilot CLI and need a
@@ -44,15 +46,50 @@ network access or tools that cannot be installed at runtime.
 
 What a repository can configure:
 
-1. **Instructions** so the agent prepares itself: add the exact toolchain install and
-   restore commands, versions (from the repository's version files) and verification
-   commands to the repository's agent instructions (`AGENTS.md` or
-   `.github/copilot-instructions.md`, whichever the repository uses). Keep them short
-   and runnable. Never include credential values.
+1. **Instructions** so the agent prepares itself (see "Realizing the toolchain").
 2. **Agents secrets** (see below), only for access the user agreed in the access module.
 3. **Firewall allowlist** for every host the toolchain, private registries and agreed
    cloud endpoints need.
 4. **MCP servers** (see below).
+
+### Realizing the toolchain
+
+Start from the parity table ([toolchain.md](../toolchain.md)). In the cloud sandbox
+nothing is preinstalled by the repository, so each session prepares itself from the
+agent instructions:
+
+- Add an "Agent environment setup" section to the repository's agent instructions
+  (`AGENTS.md` or `.github/copilot-instructions.md`, whichever the repository uses;
+  create `AGENTS.md` if neither exists). Keep it short and runnable, in order:
+  check what is present, install missing tools pinned to the repository's versions,
+  authenticate (registries, cloud) from environment variables, restore, then the
+  smallest build/test/lint commands that prove the setup.
+- Example lines (adapt to the parity table):
+
+  ```sh
+  node --version                                   # expect the .nvmrc version
+  corepack enable && corepack install              # pnpm/Yarn from packageManager
+  curl -fsSL https://dot.net/v1/dotnet-install.sh | bash -s -- --jsonfile global.json
+  pnpm install --frozen-lockfile
+  pnpm test
+  ```
+
+- Add every download host the setup uses (SDK installers, registries) to the
+  allowlist when the recommended allowlist does not cover it.
+- Reference secrets by environment variable name only (for example `$AZURE_CLIENT_ID`).
+- Each session repeats the setup; keep it fast and idempotent, and prefer tools the
+  sandbox already has at the right version.
+
+### Environment variables
+
+Only Agents **secrets** reach the cloud sandbox; Agents variables do not. Therefore:
+
+- Non-sensitive defaults needed for build and test: committed test config or
+  `.env.example` defaults, or `export` lines in the agent instructions.
+- Identifiers for federated sign-in (client, tenant, subscription ID): Agents secrets.
+- Credentials without a federated option (for example a read-only registry token):
+  Agents secrets, only with the user's consent.
+- Values only MCP servers need: Agents secrets named `COPILOT_MCP_*`.
 
 Personal dotfiles (a `.copilot` directory in the user's dotfiles repository) are a
 per-user feature; mention them, do not configure them for the repository.
@@ -69,7 +106,9 @@ copilot login
 copilot --environment-host "HOST-NAME"
 ```
 
-Provision the toolchain with the repository's IaC or configuration management. Use a
+Provision the parity table ([toolchain.md](../toolchain.md)) on the host with the
+repository's IaC or configuration management, so sessions start with the toolchain
+installed; keep the agent instructions as the documented fallback. Use a
 host dedicated to the agent: no other workloads, no personal or deployment
 credentials, patched, with egress restricted by your own network controls (the
 Copilot firewall is not documented for custom environments). Cloud access uses the
@@ -88,6 +127,10 @@ and deletes it.
   names starting with `COPILOT_MCP_`, which only MCP servers receive. Values are
   masked in session logs.
 - The agent does not receive Actions, Codespaces or Dependabot secrets.
+- `set-agents-config.sh` and `github.tf` write repository-level secrets. For
+  organization-level secrets use
+  `gh secret set --app agents --org ORG --visibility selected --repos REPO NAME`
+  (value on stdin) and confirm with an org owner first.
 - **How secrets are set** (ask unless the prompt already says; see the questions
   table): Terraform via `assets/access/terraform/azure-agent-identity/github.tf`
   (recommended when Terraform provisions the identity: values flow directly from the
@@ -111,7 +154,8 @@ rules are allowed; repository toggles only work when the organization lets
 repositories decide.
 
 - Keep the firewall on with the recommended allowlist. Add only hosts that discovery
-  proves necessary: private registries, agreed cloud endpoints (for Azure:
+  proves necessary: SDK and tool download hosts, private registries (for Azure
+  Artifacts see [azure.md](../azure.md)), agreed cloud endpoints (for Azure:
   `login.microsoftonline.com`, `management.azure.com`, the AKS API server), and
   documentation hosts. Prefer URL entries (scheme and path limited) over domains.
 - Changes apply to new sessions only. Blocked requests are reported in the pull

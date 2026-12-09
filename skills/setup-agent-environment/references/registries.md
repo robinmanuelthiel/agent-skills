@@ -4,8 +4,8 @@ Discover the actual package manager, lockfile, feeds, registry hosts and CI rest
 behavior. Keep credentials scoped to the required registry host and repository; do not
 send them to a public fallback registry or put them in committed configuration.
 
-- **Credential:** prefer the agent's federated identity where the registry supports it
-  (for example ACR or Azure Artifacts with the managed identity). Otherwise use a
+- **Credential:** prefer the agent's federated identity where the registry supports it;
+  the cloud module describes the steps (for Azure Artifacts and ACR: [azure.md](azure.md)). Otherwise use a
   dedicated, read-only token with expiry, rotation and an owner, stored as a platform
   secret. Do not reuse a developer or deployment token. No publish, push,
   delete or admin rights by default.

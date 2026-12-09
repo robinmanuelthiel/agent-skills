@@ -29,6 +29,9 @@ Review with the user:
 | dev: write | Specific resources or namespace | The narrowest built-in role that covers the agreed operations (for example `Azure Kubernetes Service RBAC Writer` on the dev namespace); not `Contributor` on the resource group |
 | Logs (sensitive read, opt-in) | Log Analytics workspace | `Log Analytics Reader` |
 | Secret values (sensitive read, opt-in) | Single Key Vault | `Key Vault Secrets User` |
+| Private packages: read | Azure Artifacts feed (Azure DevOps permission, not RBAC) | Feed Reader, or Feed and Upstream Reader if upstream pulls are needed |
+| Container images: read | Azure Container Registry | `AcrPull` |
 
-Rows map 1:1 to `role_assignments` in `assets/access/terraform/azure-agent-identity/`.
+Rows map to `role_assignments` (Azure RBAC) and `azure_artifacts_feeds` (feed roles) in
+`assets/access/terraform/azure-agent-identity/`.
 Avoid `Owner`, `Contributor`, `User Access Administrator` and subscription scope.

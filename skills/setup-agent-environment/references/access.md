@@ -20,8 +20,7 @@ context from discovery in the question text.
 
 ## Authentication
 
-Use **federated credentials**: a dedicated managed identity (or the cloud's
-equivalent) that trusts the agent's OIDC tokens for this repository. When the
+Use **federated credentials**: a dedicated workload identity in the cloud that trusts the agent's OIDC tokens for this repository. When the
 repository is on GitHub, bind the federated credential to the GitHub repository.
 No client secrets, keys or long-lived tokens for cloud access.
 
@@ -40,6 +39,6 @@ No client secrets, keys or long-lived tokens for cloud access.
    (the only cloud with a template so far); private packages per [registries.md](registries.md).
    Use a separate provisioning principal; never give the agent the identity that
    provisions its own privileges.
-3. Hand the identifiers (client, tenant, subscription ID) to the platform module (its
+3. Hand the identifiers the agent needs to sign in to the platform module (its
    configuration mechanism, network allowlist and instructions).
 4. Verify per [verification.md](verification.md).

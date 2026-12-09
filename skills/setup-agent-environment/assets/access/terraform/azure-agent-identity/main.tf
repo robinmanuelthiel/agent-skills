@@ -1,12 +1,20 @@
 # Dedicated managed identity for the cloud coding agent, with federated credentials
 # bound to the GitHub repository (no secrets). Apply with a SEPARATE provisioning
-# principal, never with the agent's identity.
+# principal, never with the agent's identity. Provider configuration (for example
+# `provider "azurerm" { features {} }`) comes from the repository's root module.
+#
+# Optional files: github.tf (Agents secrets), azure-artifacts.tf (feed access).
 terraform {
   required_version = ">= 1.5"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
+    }
+    # Only needed by azure-artifacts.tf; remove together with that file.
+    azuredevops = {
+      source  = "microsoft/azuredevops"
+      version = "~> 1.16"
     }
   }
 }
