@@ -144,6 +144,9 @@ experiment together with caching, rather than waiting until every earlier rung i
 
 - Affected tests on PRs, selected deterministically from the diff (owners + reverse imports),
   widened to the full suite on uncertainty, with reasons recorded and a kill switch.
+  Use simple path filters for independent jobs; prefer the workspace's native affected
+  selector (for example, `nx affected`) when build or test selection must follow
+  dependencies. See [GitHub Actions patterns](references/github-actions.md) for the trade-off.
 - Language/owner selection: a TypeScript-only change must not boot the Rust toolchain.
 - Audit tests for waste actively (implementation-mirroring tests, duplicate assertions,
   unused fixtures, mocks of things never called); delete only after proving a remaining test
