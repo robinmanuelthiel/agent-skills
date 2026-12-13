@@ -60,6 +60,26 @@ any third-party action, or replace it with a dependency-free step
 outputs in a few lines of shell or Python). The filter is only as good as its path map:
 shared libraries, lockfiles, CI and action definitions must select every dependent job.
 
+**Draft pull requests.** Expensive, non-essential checks (E2E suites, release dry-runs,
+heavy scans) do not need to run while a PR is still a draft. Gate them on readiness:
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  e2e:
+    if: github.event.pull_request.draft == false
+    ...
+```
+
+Include `ready_for_review` in the trigger types: without it, marking a draft as ready fires
+no run and the gated job never executes. Keep cheap required checks running on drafts so
+their status stays fresh; a draft cannot merge, but the transition must start the gated
+jobs. If a gated job is a required check, confirm the repository does not require it before
+a draft can leave draft state.
+
 **Stage separation.** Decide which checks a PR actually needs before merge, which small
 guards main needs on every push, and which broad validation can run on a schedule against a
 named revision:

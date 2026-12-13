@@ -81,6 +81,22 @@ state using raw data/logs. Similar mixed revisions and small samples can support
 ranking; they do not prove a change caused an improvement. State limits without blocking
 the first useful experiment. A snapshot is non-atomic; reconcile active reruns if necessary.
 
+### Config eras: never mix runs across a CI change
+
+A sample that spans a workflow edit measures two different pipelines. Split the sample at the
+change:
+
+- Find the boundaries: `git log --follow -- .github/workflows/`, plus runner labels,
+  toolchain pins and shared composite actions those workflows consume.
+- When enough post-change runs exist, measure only those. When they do not, the numbers
+  describe the previous configuration — label them as such, name the change and date, and
+  re-audit once the new config has accumulated runs. Never present a previous-era figure as
+  the current pipeline.
+- Correlate timing shifts with these edits before attributing them to code or cache changes;
+  a runner-image, matrix or toolchain change can dominate everything else.
+- After an optimization merges, keep the pre-change sample as the "before" reference and
+  verify against new post-change runs instead of extending the old sample.
+
 ## Read the attempts, not just the numbers
 
 The collector gives counts and timings; the causes are in the logs and the history.
