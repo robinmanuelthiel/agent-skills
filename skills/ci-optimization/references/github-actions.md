@@ -248,6 +248,11 @@ Rules that make hits real:
   use privileged default-branch events to run untrusted code merely to populate a cache.
 - Verify in the log: "Cache restored from key …" and the remaining install time. A hit
   followed by a 3-minute `npm install` means the wrong directory is cached.
+- Prove the saving with the strongest available evidence, in this order: measured run
+  history (restore time + remaining install vs. a cold install on the same runner — a
+  restore slower than the install it replaces is a defect, not a saving); without usable
+  history, a bounded cold/warm A/B on a branch; failing both, an estimate from package
+  size and network speed, labelled as an estimate. A configured cache is not a measured one.
 - Split `actions/cache/restore` and `actions/cache/save` when the save should happen even if
   tests fail, or should be skipped on PRs from forks.
 - Installed trees (`node_modules`, `.venv`) need the runtime version, OS and architecture in

@@ -57,8 +57,12 @@ Detailed material lives next to this file. Read the parts you need:
     of dependent jobs plus queue time, so independent work (images, packages, platforms,
     shards) runs side by side as jobs, not one after another in a loop. The counterweight is
     cost: each extra job repeats setup, so put enough work in each one to make it worthwhile.
-5. **Cost and waiting time trade off.** A smaller runner can be 40% cheaper and 15% slower.
-    Decide which one the team is buying. Removing unnecessary work improves both.
+5. **Cost and waiting time trade off.** Default axis by gate: checks that block the merge
+    are optimized for waiting time; everything else for cost. The user may choose cost-only
+    or time-only optimization — an override, not the default. Know which axis each change
+    moves: a smaller runner can be 40% cheaper and 15% slower; wider parallelism is faster
+    and pricier. When a change trades one axis for the other, show both numbers and let the
+    team pick. Removing unnecessary work improves both.
 6. **Keep required answers required.** Moving a check to a later stage (main push, hourly,
     nightly) changes when it answers, not whether. Every selection shortcut needs a fallback to
     the full run and a kill switch.
@@ -298,7 +302,7 @@ Critical path on PR: <min> (queue <min>, setup <min>, useful <min>)
 | Workflow / job | p50 | p90 | runs/week | billable min/week | cache hit |
 
 ## Changes
-| Evidence | Bottleneck / cause | Change (rung A–F) | Expected effect | Tradeoff | Risk | Verification | Rollback |
+| Evidence | Bottleneck / cause | Change (rung A–F) | Axis (wait/cost) | Expected effect | Tradeoff | Risk | Verification | Rollback |
 Label each expected effect as measured, hypothesis or vendor claim.
 
 ## Results
