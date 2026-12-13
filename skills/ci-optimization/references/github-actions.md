@@ -60,6 +60,24 @@ any third-party action, or replace it with a dependency-free step
 outputs in a few lines of shell or Python). The filter is only as good as its path map:
 shared libraries, lockfiles, CI and action definitions must select every dependent job.
 
+**Choose path filters for jobs, affected selection for dependency-aware tasks.**
+
+- Use [`dorny/paths-filter`](https://github.com/dorny/paths-filter) when a small, explicit
+  set of globs is enough to decide whether an independent job should run (for example,
+  Terraform validation on changes to `infra/**` or its shared inputs). It reports which
+  filters matched; it does not infer dependencies.
+- In an existing Nx workspace, prefer [`nx affected`](https://nx.dev/docs/features/ci-features/affected)
+  for builds, lint and tests that must follow project dependencies. For example, changing
+  `libs/ui` can require checking `apps/shop` even when no file under `apps/shop` changed.
+  With globs, you must encode that relationship yourself. Configure the correct Git base
+  and head for CI and verify that Nx models shared inputs and downstream dependencies.
+- The two can coexist: use path filters for independent jobs outside Nx and
+  `nx affected -t lint test build` inside the Nx job. Do not put an app-directory-only
+  filter in front of the Nx job: it can skip the job before Nx sees a shared change.
+  Do not introduce Nx just for a handful of independent path guards. For a new affected
+  selector, start in shadow mode and run the broader checks when the diff or graph is
+  uncertain (see [Affected tests](tests.md)).
+
 **Stage separation.** Decide which checks a PR actually needs before merge, which small
 guards main needs on every push, and which broad validation can run on a schedule against a
 named revision:
