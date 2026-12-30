@@ -1,10 +1,10 @@
 ---
-name: app-design
-description: Opinionated UI rules and a default house style for business web apps, learned from real design feedback - remove what is not needed, short texts, similar things solved the same way, shared components instead of copies, icons people understand, exact alignment, calm layout, clear effects of an action. Use before designing or changing any screen, dialog, component, icon, animation or UI text in an app, mockup or design canvas, and when building UI in code, even if the user only asks for a feature that has a UI. Also use to review a design or a running UI, and in learning mode when the user gives design feedback and wants the rules updated.
+name: app-design-rules
+description: Robin-Manuel Thiel's personal collection of UI design rules and a default house style for business web apps, learned from real design feedback - remove what is not needed, short texts, similar things solved the same way, shared components instead of copies, icons people understand, exact alignment, calm layout, clear effects of an action. Use before designing or changing any screen, dialog, component, icon, animation or UI text in an app, mockup or design canvas, and when building UI in code, even if the user only asks for a feature that has a UI. Also use to review a design or a running UI, and in learning mode when the user gives design feedback and wants the rules updated.
 license: MIT
 ---
 
-# App Design
+# App Design Rules
 
 Three modes:
 
