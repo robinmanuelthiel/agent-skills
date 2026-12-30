@@ -1,6 +1,6 @@
 ---
 name: app-design
-description: Opinionated UI rules and a default house style for business web apps, learned from real design feedback - remove what is not needed, short texts, one component for one thing, icons people understand, exact alignment, soft animations, complete states. Use before designing or changing any screen, dialog, component, icon, animation or UI text in an app, mockup or design canvas, and when building UI in code, even if the user only asks for a feature that has a UI. Also use to review a design or a running UI, and in learning mode when the user gives design feedback and wants the rules updated.
+description: Opinionated UI rules and a default house style for business web apps, learned from real design feedback - remove what is not needed, short texts, similar things solved the same way, shared components instead of copies, icons people understand, exact alignment, soft animations, complete states. Use before designing or changing any screen, dialog, component, icon, animation or UI text in an app, mockup or design canvas, and when building UI in code, even if the user only asks for a feature that has a UI. Also use to review a design or a running UI, and in learning mode when the user gives design feedback and wants the rules updated.
 license: MIT
 ---
 
@@ -18,7 +18,7 @@ Always read `references/rules.md` fully. Read `references/house-style.md` when t
 
 ## Design mode
 
-1. **Look first.** Find the components, icons, words and patterns the product already has. Reuse them.
+1. **Look first.** Find the components, icons, words and patterns the product already has, and how it solves similar problems. Reuse them (rules C1 and C5). Say which existing components you use, and which new ones you need and why.
 2. **List what each screen needs**, and remove what nobody asked for (rule R1). Don't draw extra screens or invent features. Name an idea in one line instead.
 3. **Design with extreme data**, not only with the nice example (rule S2).
 4. **Check yourself before showing it.** Render it, look at the picture, and go through every rule. Fix what you find.

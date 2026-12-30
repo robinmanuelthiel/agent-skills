@@ -1,6 +1,6 @@
 # Design rules
 
-Version: 1 (30 December 2026)
+Version: 2 (30 December 2026)
 
 IDs are never reused. "Check" lists what to look for. "Exception" says when the rule does not count.
 
@@ -28,9 +28,10 @@ Don't confirm what can be undone. Confirm only what can't be undone, or what has
 
 ## C: Consistent everywhere
 
-### C1 One thing, one component
-The same thing looks and behaves the same on every screen: badge, link, tooltip, progress bar, input, menu. Build it once and reuse it.
-- **Check:** compare the new screen with its nearest relatives, side by side.
+### C1 Similar things look and work the same
+Solve the same kind of problem the same way everywhere: choosing a person, editing a name, deleting, filtering, showing a status. What people learn on one screen must be true on the next. A difference in look or behavior needs a difference in meaning.
+- **Check:** find the nearest relatives of the new element in the app and compare them side by side: look, words, position, keyboard, animation, empty and error state.
+- **Exception:** when the new solution is better, change the old places too. Don't keep two ways.
 
 ### C2 One pattern becomes a standard
 When a question of style comes up the second time (tooltips, optional fields, links), decide it once, write it down, and apply it everywhere.
@@ -41,6 +42,12 @@ Detail views of related objects have the same sections in the same order, with t
 ### C4 One name for one thing
 Use one word for each concept, in the user's language, also in menus and messages. Two different actions never have the same label on one screen.
 - **Check:** a page action for all items and an action for one item with the same label.
+
+### C5 Build with shared components
+Everything that appears in more than one place, or probably will, is one shared component: badge, person label, picker, progress bar, tooltip, list row, dialog, side panel, empty state. Screens put components together, they don't draw their own version. So one change arrives everywhere, and there are no almost equal copies.
+- **Check:** before building, search for a component that does the job. If it nearly fits, extend it with a clear option. Search for copied markup and for one-off colors, sizes or spacing in a screen.
+- **Check:** the same component is used in every size and place: table, card, panel, dialog.
+- **Exception:** don't force different things into one component because they look alike today. If it needs many options to fit both, they are two components.
 
 ## L: Layout and alignment
 
@@ -112,4 +119,5 @@ Check both themes and a narrow width. Nothing important is only reachable with h
 
 ## Changelog
 
+- 2: C1 now covers behavior and similar problems, not only looks. New rule C5 about shared components.
 - 1: first version, from the design feedback on one business app.
