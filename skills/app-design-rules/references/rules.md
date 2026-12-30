@@ -60,6 +60,11 @@ What belongs together stands together, in clear sections. An action stands next 
 ### L3 Calm surfaces
 No box inside a box, no gray on gray, no line between every row. Use space first, then a light background, then a line.
 
+### L4 The same space on both sides
+Icons and buttons at the end of a field, row or card keep the same distance to the edge as the text at the start. This goes wrong most often with the arrow of a dropdown, which sticks to the right border.
+- **Check:** measure the space left of the text and right of the arrow. Look at every dropdown, search field, date field and row with a button at the end.
+- **Check:** no dropdown is the native one of the browser. It draws its own arrow, ignores the padding and looks different from the other fields. Use the shared component (C5).
+
 ## V: Visual meaning
 
 ### V1 Color has one meaning
@@ -77,6 +82,10 @@ Use an icon only when most people would guess it. It shows this exact action or 
 
 ### V4 The type of an object is always visible
 When objects of different types stand in one list, panel or dialog, each has its own icon and color. The header of a dialog says what it is about.
+
+### V5 Everything clickable shows the hand
+The mouse pointer is a hand over everything that reacts to a click: buttons, icon buttons such as the X and the three dots, dropdowns and their options, menu entries, tabs, checkboxes with their labels, links, clickable rows and cards. Text fields keep the text cursor. Disabled elements don't show the hand.
+- **Check:** set it once for all elements, not one by one. Many UI libraries and CSS resets give buttons and menu entries the normal arrow. Then test the computed cursor in the browser on the main screens, with menus and dialogs open.
 
 ## T: The user understands what happens
 
