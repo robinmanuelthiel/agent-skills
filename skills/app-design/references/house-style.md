@@ -9,7 +9,8 @@ Default values for a new app without its own design system. A product's own spec
 - States of a card: not active yet is faded, external has a striped background and a small tag, empty has a dashed border.
 
 ## Motion
-- 200 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`. Almost no motion when the system asks for reduced motion.
+- 200 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`. Closing is animated like opening.
+- Drag and drop: the object leaves its place and follows the pointer, with everything that belongs to it. A failed drop glides back. The drop area is large, the placeholder has the size of the object.
 
 ## Tooltips
 - Black with white text, reversed in dark. Small arrow, centered below the element, above only when there is no room.
@@ -23,6 +24,7 @@ Default values for a new app without its own design system. A product's own spec
 ## Forms
 - Optional fields have a small gray "Optional" at the right end of the label row. All other fields are required.
 - Dates have a date picker. Known values have autocomplete, with "add new" in the same list.
+- A field that is not available yet is shown disabled, not hidden.
 - A checkbox for a group shows a minus when only some items are selected.
 - Side panels save by themselves. Dialogs have buttons.
 
@@ -33,5 +35,6 @@ Default values for a new app without its own design system. A product's own spec
 
 ## Text
 - Simple words, short sentences, for readers who are not native speakers. No long dashes.
+- Sentence case for titles, buttons and labels, not Title Case.
 - Short dates ("Feb 27") where space is small.
 - Everything is made for all languages of the app from the start.

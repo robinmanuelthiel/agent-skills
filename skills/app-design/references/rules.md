@@ -1,8 +1,8 @@
 # Design rules
 
-Version: 2 (30 December 2026)
+Version: 1 (30 December 2026)
 
-IDs are never reused. "Check" lists what to look for. "Exception" says when the rule does not count.
+IDs are never reused. "Check" lists what to look for. "Exception" says when the rule does not count. Topics that other skills cover better are not here, see "Companion skills" in `SKILL.md`.
 
 ## R: Remove first
 
@@ -13,7 +13,7 @@ Every element, text, screen and confirmation needs a reason. If the page works w
 ### R2 Short text, or no text
 Write the shortest text that is still clear. No help text for things the interface already shows. No technical details (hashes, internals) in user texts.
 - **Check:** can the sentence go? Can a tooltip hold it? Is a word repeated by the icon ("Starts Feb" next to a calendar)?
-- **Exception:** text stays when it explains a consequence, a locked field or a rule that nobody can guess (T3).
+- **Exception:** text stays when it explains a consequence, a locked field or a rule that nobody can guess (T2).
 
 ### R3 Say it once
 One piece of information has one place on a screen. Combine sections about the same thing.
@@ -49,21 +49,15 @@ Everything that appears in more than one place, or probably will, is one shared 
 - **Check:** the same component is used in every size and place: table, card, panel, dialog.
 - **Exception:** don't force different things into one component because they look alike today. If it needs many options to fit both, they are two components.
 
-## L: Layout and alignment
+## L: Layout
 
 ### L1 Things in a row share a line
 Text, icons, bars, badges and numbers in a row are centered on the same line. In a list they also line up from row to row. A component keeps its height, with or without its optional parts.
 
-### L2 Balance for the eye, not only for the numbers
-Space above and below content looks equal. Badges don't touch text. Nothing sticks to a border. If it is right in pixels but looks wrong, it is wrong.
-
-### L3 No jumps
-The layout doesn't move when a value changes, a field appears or something is removed. Show a field that is not available yet as disabled. Don't move the focus or the view without a reason.
-
-### L4 Group by meaning
+### L2 Group by meaning
 What belongs together stands together, in clear sections. An action stands next to what it changes. Fields in one form have the same width.
 
-### L5 Calm surfaces
+### L3 Calm surfaces
 No box inside a box, no gray on gray, no line between every row. Use space first, then a light background, then a line.
 
 ## V: Visual meaning
@@ -79,45 +73,25 @@ Loud is only what the user must notice. What is planned, external or inactive st
 Use an icon only when most people would guess it. It shows this exact action or state, not something close to it. The same icon always means the same thing.
 - **Check:** ask what else it could mean. A plus next to a person can mean "add a person" or "add someone below this person". A raised hand is not "changed by hand".
 - When no icon works, use a very short text or sign instead.
-- An icon alone always has a tooltip and an accessible name.
+- An icon alone always has a tooltip.
 
 ### V4 The type of an object is always visible
 When objects of different types stand in one list, panel or dialog, each has its own icon and color. The header of a dialog says what it is about.
 
 ## T: The user understands what happens
 
-### T1 Labels say what happens
-A button names the action and its object. If the user has to think about what it does, the label is wrong.
-
-### T2 Show the result
+### T1 Show the result
 When input has an effect somewhere else, show the effect and say that it is a preview.
 
-### T3 Explain what is blocked, changed or not counted
+### T2 Explain what is blocked, changed or not counted
 A locked, skipped, overwritten or excluded item is marked at its place. The reason is one hover or tap away, in one or two sentences.
 
-### T4 Save quietly, speak up on errors
-Changes show at once and are saved in the background. No save button and no "Saved" message in panels. An error stands at the field, with a way to try again.
+### T3 Save quietly
+Changes show at once and are saved in the background. No save button and no "Saved" message in panels. Speak up only when saving fails.
 
-## M: Motion
-
-### M1 What opens or changes, moves
-Panels, menus, sidebars, legends and switches have a short, soft animation. Closing is animated like opening. Nothing pops or jumps.
-
-### M2 Motion explains, it doesn't entertain
-Things move from where they were to where they are now. A dragged object leaves its place and follows the pointer, with everything that belongs to it. A failed drop glides back. The drop area is large, and the placeholder has the size of the object.
-
-## S: States and edge cases
-
-### S1 Design all states
-Empty, hover, focus, selected, disabled, error, done, late, more than done. Also: what comes after creating it, how to edit it, how to get it back.
-
-### S2 Design with extreme content
-Long names, one more item than fits, many items, no items, a second line. Decide how it breaks: wrap, shorten with "…", or "+3".
-
-### S3 Light, dark, small screen, touch
-Check both themes and a narrow width. Nothing important is only reachable with hover.
+### T4 Design the whole life of an object
+Not only the screen that shows it. Also: what comes right after creating it, how to edit it, where to find all of them, how to remove it and how to get it back.
 
 ## Changelog
 
-- 2: C1 now covers behavior and similar problems, not only looks. New rule C5 about shared components.
 - 1: first version, from the design feedback on one business app.
